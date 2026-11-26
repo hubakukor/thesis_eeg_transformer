@@ -2,7 +2,7 @@
 
 import argparse
 from contextlib import closing, contextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -19,12 +19,17 @@ from uuid import uuid4
 
 import psutil
 
+from trial_schema import experiment_trials, preprocessing_description
+
 ROOT = Path(__file__).resolve().parent
 RUNS_DIR = ROOT / "experiment_runs"
 HISTORY = RUNS_DIR / "experiments.sqlite"
 CLASSES = {
     "bci": ["left hand", "right hand", "feet", "tongue"],
     "physionet": ["rest", "left hand", "right hand", "both fists", "feet"],
+    "par2024_inv": ["right hand", "feet", "subtract"],
+    "par2024_two_cmd_b_global": ["right hand", "subtract"],
+    "par2024_two_cmd_c_global": ["feet", "subtract"],
 }
 ACTIVE = ("queued", "running", "cancelling")
 
@@ -43,10 +48,27 @@ class ExperimentConfig:
     database: str | None = None
     name: str = ""
     save_weights: bool = False
+    labels: list[str] | None = None
+    sessions: list[str] | None = None
+    subjects: list[str] | None = None
+    trial_ids: list[int] | None = None
+    pretrain_dataset: str | None = None
+    pretrain_epochs: int = 5
 
     def validate(self):
         if self.dataset not in CLASSES:
-            raise ValueError("Choose bci or physionet")
+            raise ValueError("Choose a supported dataset")
+        if self.pretrain_dataset is not None:
+            if self.pretrain_dataset not in CLASSES or self.pretrain_dataset == self.dataset:
+                raise ValueError("Choose a different supported pretraining dataset")
+            if self.pretrain_epochs < 1:
+                raise ValueError("Pretraining epochs must be positive")
+            source = replace(self, dataset=self.pretrain_dataset, database=None)
+            if not source.database_path.is_file():
+                raise FileNotFoundError(f"Pretraining database not found: {source.database_path}")
+        if self.labels is not None and (len(set(self.labels)) < 2 or
+                                        not set(self.labels) <= set(CLASSES[self.dataset])):
+            raise ValueError("Choose at least two valid classes")
         if not isinstance(self.epochs, int) or self.epochs < 1:
             raise ValueError("Epochs must be a positive integer")
         if not isinstance(self.batch_size, int) or self.batch_size < 1:
@@ -194,7 +216,20 @@ class Cancelled(Exception):
     pass
 
 
-def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None):
+def transfer_class_overlap(source_dataset, target_dataset, target_labels, target_subjects):
+    database = ROOT / "datasets" / f"{source_dataset}_trials.sqlite"
+    rows = experiment_trials(database, source_dataset)
+    if source_dataset == "bci":
+        rows = [row for row in rows if row[1] == "T"]
+    source_subjects = None
+    if source_dataset.startswith("par2024") and target_dataset.startswith("par2024"):
+        rows = [row for row in rows if row[2] not in target_subjects]
+        source_subjects = sorted({row[2] for row in rows})
+    return set(target_labels) & {row[3].replace("_", " ") for row in rows}, source_subjects
+
+
+def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None, *,
+                   pretrained_output=None, alignment_target=None):
     """Train the existing full-trial model and evaluate once on an 80/20 split."""
     import numpy as np
     import sklearn
@@ -204,6 +239,9 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None)
     from torch.utils.data import DataLoader, TensorDataset
     from bci_database import load_bci_trials
     from physionet_database import load_physionet_trials
+    from par2024_database import load_par2024_trials
+    from functools import partial
+    from transfer_alignment import align_trials, electrode_names
     from model import EEGTransformerModel
 
     config.validate()
@@ -229,21 +267,118 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None)
     database = config.database_path
     # Record the source manifest without reading several GiB of signal BLOBs.
     with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)) as source:
-        preprocessing = source.execute("SELECT config_json FROM preprocessing ORDER BY id").fetchall()
+        preprocessing = preprocessing_description(source)
         sources = source.execute("SELECT source_sha256 FROM recordings ORDER BY id").fetchall()
     identity = {"path": str(database), "size_bytes": database.stat().st_size,
                 "mtime_ns": database.stat().st_mtime_ns,
                 "source_manifest_sha256": hashlib.sha256(json.dumps(sources).encode()).hexdigest(),
-                "preprocessing": [json.loads(row[0]) for row in preprocessing]}
-    loader = load_bci_trials if config.dataset == "bci" else load_physionet_trials
-    kwargs = {} if config.dataset == "bci" else {"task_type": "imagery"}
+                "preprocessing": preprocessing}
+    if config.dataset == "bci":
+        loader = load_bci_trials
+    elif config.dataset == "physionet":
+        loader = partial(load_physionet_trials, task_type="imagery")
+    else:
+        loader = partial(load_par2024_trials, config.dataset)
+    kwargs = {}
+    if any(value is not None for value in
+           (config.labels, config.sessions, config.subjects, config.trial_ids)) or (
+               config.dataset == "bci" and pretrained_output is not None):
+        selected_ids = set(config.trial_ids) if config.trial_ids is not None else None
+        kwargs["trial_ids"] = [
+            tid for tid, session, subject, label, _ in experiment_trials(database, config.dataset)
+            if (config.labels is None or label.replace("_", " ") in config.labels)
+            and (config.dataset != "bci" or pretrained_output is None or session == "T")
+            and (config.sessions is None or session in config.sessions)
+            and (config.subjects is None or subject in config.subjects)
+            and (selected_ids is None or tid in selected_ids)
+        ]
+        if not kwargs["trial_ids"]:
+            raise ValueError("No trials match the selected filters")
     X, y, channels, metadata = loader(database, **kwargs)
     check_cancel()
-    train_idx, test_idx = train_test_split(np.arange(len(y)), test_size=0.2,
-                                          random_state=config.seed, stratify=y)
+    transfer = None
+    pretrained = {}
+    if config.pretrain_dataset:
+        target_labels = {CLASSES[config.dataset][i] for i in np.unique(y)}
+        source = replace(config, dataset=config.pretrain_dataset, database=None,
+                         epochs=config.pretrain_epochs, pretrain_dataset=None,
+                         labels=None, sessions=None, subjects=None, trial_ids=None,
+                         save_weights=False)
+        shared, source.subjects = transfer_class_overlap(
+            source.dataset, config.dataset, target_labels, {row["subject"] for row in metadata}
+        )
+        if len(shared) < 2:
+            raise ValueError("Transfer learning requires at least two shared classes after filtering")
+        source.labels = sorted(shared)
+        config = replace(config, labels=sorted(shared))
+        keep = np.flatnonzero(np.isin(y, [CLASSES[config.dataset].index(label) for label in shared]))
+        X, y = X[keep], y[keep]
+        metadata = [metadata[i] for i in keep]
+        channels = electrode_names(config.dataset, channels)
+        target_rate = metadata[0]["sampling_rate"]
+        target_layout = (channels, target_rate, X.shape[-1])
+        source_epochs = []
+
+        def pretrain_progress(event):
+            if event["stage"] == "epoch_complete":
+                source_epochs.append(event)
+            report(**{**event, "stage": "pretraining " + event["stage"],
+                      "phase_epochs": source.epochs})
+
+        source_result = run_experiment(source, output_dir / "pretraining" if output_dir else None,
+                                       pretrain_progress, is_cancelled, pretrained_output=pretrained,
+                                       alignment_target=target_layout)
+        plan = pretrained["alignment"]
+        X = align_trials(X, channels, target_rate, plan)
+        channels = plan["channels"]
+        transfer = {"dataset": source.dataset, "epochs": source.epochs,
+                    "source_config": asdict(source), "source_result": source_result,
+                    "epoch_history": source_epochs, "shared_classes": sorted(shared),
+                    "alignment": plan}
+    if alignment_target is not None:
+        target_channels, target_rate, target_samples = alignment_target
+        channels = electrode_names(config.dataset, channels)
+        common = [name for name in target_channels if name in channels]
+        if not common:
+            raise ValueError("No shared EEG electrodes")
+        rate = metadata[0]["sampling_rate"]
+        common_rate = min(rate, target_rate)
+        # All caches start at cue onset. Cap the common window at three seconds.
+        samples = int(common_rate * min(3, X.shape[-1] / rate, target_samples / target_rate))
+        plan = dict(channels=common, sampling_rate=common_rate, samples=samples,
+                    source_rate=rate, target_rate=target_rate)
+        X = align_trials(X, channels, rate, plan)
+        channels = common
+        pretrained_output["alignment"] = plan
+    present, y, counts = np.unique(y, return_inverse=True, return_counts=True)
+    classes = [CLASSES[config.dataset][i] for i in present]
+    if config.labels is not None and set(classes) != set(config.labels):
+        raise ValueError("Some selected classes have no trials after applying the filters")
+    if len(classes) < 2 or counts.min() < 2:
+        raise ValueError("Select at least two classes with at least two trials per class")
+    official = config.dataset == "bci" and pretrained_output is None
+    validation_idx = None
+    if official:
+        sessions = np.array([row["session"] for row in metadata])
+        training_pool = np.flatnonzero(sessions == "T")
+        test_idx = np.flatnonzero(sessions == "E")
+        if not len(training_pool) or not len(test_idx):
+            raise ValueError("BCI requires both T and E sessions. Use the updated cache and include both sessions in your filters.")
+        train_idx, validation_idx = train_test_split(training_pool, test_size=0.2,
+                                                    random_state=config.seed, stratify=y[training_pool])
+    else:
+        train_idx, test_idx = train_test_split(np.arange(len(y)), test_size=0.2,
+                                              random_state=config.seed, stratify=y)
+    partitions = (train_idx, test_idx) if validation_idx is None else (train_idx, validation_idx, test_idx)
+    if any(len(np.unique(y[idx])) != len(classes) for idx in partitions):
+        raise ValueError("Select more trials per class so every partition contains every class")
     train_ids = np.array([metadata[i]["trial_id"] for i in train_idx])
     test_ids = np.array([metadata[i]["trial_id"] for i in test_idx])
     X_train, X_test, y_train, y_test = X[train_idx], X[test_idx], y[train_idx], y[test_idx]
+    validation_ids = np.array([], dtype=train_ids.dtype)
+    if validation_idx is not None:
+        validation_ids = np.array([metadata[i]["trial_id"] for i in validation_idx])
+        X_val, y_val = X[validation_idx], y[validation_idx]
     del X, metadata
     report(stage="normalizing", message="Computing training-only normalization")
     mean = X_train.mean(axis=(0, 2), keepdims=True)
@@ -252,24 +387,46 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None)
     X_train /= std
     X_test -= mean
     X_test /= std
+    val_loader = None
+    validation_history = []
+    if validation_idx is not None:
+        X_val -= mean
+        X_val /= std
+        val_loader = DataLoader(TensorDataset(torch.from_numpy(X_val), torch.from_numpy(y_val)),
+                                batch_size=config.batch_size)
     if not np.isfinite(X_train).all() or not np.isfinite(X_test).all():
         raise ValueError("Inputs contain nonfinite values after normalization")
     if output_dir:
         output_dir.mkdir(parents=True, exist_ok=True)
         np.savez(output_dir / "split_and_normalization.npz", train_trial_ids=train_ids,
-                 test_trial_ids=test_ids, channel_mean=mean, channel_std=std)
+                 validation_trial_ids=validation_ids, test_trial_ids=test_ids,
+                 channel_mean=mean, channel_std=std)
     train_loader = DataLoader(TensorDataset(torch.from_numpy(X_train), torch.from_numpy(y_train)),
                               batch_size=config.batch_size, shuffle=True,
                               generator=torch.Generator().manual_seed(config.seed))
     test_loader = DataLoader(TensorDataset(torch.from_numpy(X_test), torch.from_numpy(y_test)),
                              batch_size=config.batch_size, shuffle=False)
-    classes = CLASSES[config.dataset]
     architecture = dict(input_channels=len(channels), seq_len=X_train.shape[-1],
                         num_classes=len(classes), d_model=64, nhead=4,
                         num_encoder_layers=1, embedding_type="sinusoidal", conv_block_type="multi")
     model = EEGTransformerModel(**architecture).to(device)
+    if transfer is not None:
+        target_state = model.state_dict()
+        compatible = {}
+        for name, tensor in pretrained["state"].items():
+            if name.startswith(("fc.", "positional_embedding.")):
+                continue
+            if name.startswith(("conv.conv_spat.", "conv.bn_spat.")) and pretrained["channels"] != channels:
+                continue
+            if name in target_state and tensor.shape == target_state[name].shape:
+                compatible[name] = tensor
+        model.load_state_dict(compatible, strict=False)
+        transfer["copied_tensors"] = sorted(compatible)
+        transfer["reinitialized_tensors"] = sorted(set(target_state) - compatible.keys())
     optimizer = torch.optim.AdamW(model.parameters(), lr=config.lr, weight_decay=0.01)
     criterion = torch.nn.CrossEntropyLoss()
+    best_state = None
+    best_loss = float("inf")
     progress_base = dict(train_count=len(y_train), test_count=len(y_test), device=str(device))
     print(f"Dataset: {config.dataset}; device: {device}; train/test: {len(y_train)}/{len(y_test)}", flush=True)
     for epoch in range(1, config.epochs + 1):
@@ -293,11 +450,32 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None)
                        fraction=((epoch - 1) + batch / len(train_loader)) / config.epochs,
                        **progress_base)
         metrics = dict(epoch=epoch, loss=loss_sum / total, accuracy=correct / total)
+        if val_loader is not None:
+            model.eval()
+            val_loss, val_correct = 0.0, 0
+            with torch.no_grad():
+                for xb, yb in val_loader:
+                    check_cancel()
+                    xb, yb = xb.to(device), yb.to(device)
+                    logits = model(xb)
+                    val_loss += criterion(logits, yb).item() * len(yb)
+                    val_correct += (logits.argmax(1) == yb).sum().item()
+            val_loss /= len(y_val)
+            validation_history.append(dict(epoch=epoch, loss=val_loss, accuracy=val_correct / len(y_val)))
+            metrics.update(validation_loss=val_loss, validation_accuracy=val_correct / len(y_val))
+            print(f"T validation epoch {epoch}: loss={val_loss:.4f}, accuracy={val_correct / len(y_val):.4f}", flush=True)
+            if val_loss < best_loss:
+                best_loss = val_loss
+                best_state = {name: tensor.detach().cpu().clone() for name, tensor in model.state_dict().items()}
         report(stage="epoch_complete", **metrics, fraction=epoch / config.epochs, **progress_base)
         print(f"Epoch {epoch}/{config.epochs}: loss={metrics['loss']:.4f}, accuracy={metrics['accuracy']:.4f}", flush=True)
+    if best_state is not None:
+        model.load_state_dict(best_state)
     model.eval()
     loss_sum, predictions = 0.0, []
-    report(stage="testing", fraction=1.0, message="Evaluating the held-out 20%", **progress_base)
+    report(stage="testing", fraction=1.0,
+           message="Evaluating official E sessions" if official else "Evaluating the held-out 20%",
+           **progress_base)
     with torch.no_grad():
         for xb, yb in test_loader:
             check_cancel()
@@ -322,6 +500,15 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None)
                   database_identity=identity, model=architecture, channel_names=channels,
                   protocol="stratified 80/20 trial split; training-only channel z-score; fixed epochs")
     check_cancel()
+    result["pretraining"] = transfer
+    if official:
+        result.update(protocol="BCI T 80/20 train/validation; official E test; best T validation loss",
+                      validation_count=len(validation_ids), validation_history=validation_history,
+                      best_epoch=min(validation_history, key=lambda row: row["loss"])["epoch"])
+    if pretrained_output is not None:
+        pretrained_output.update(state={name: tensor.detach().cpu().clone()
+                                        for name, tensor in model.state_dict().items()},
+                                 channels=channels)
     if output_dir:
         np.savez(output_dir / "predictions.npz", trial_ids=test_ids,
                  targets=y_test, predictions=np.asarray(predictions))
@@ -369,6 +556,8 @@ def cli():
     parser.add_argument("--dataset", choices=list(CLASSES), default="bci")
     parser.add_argument("--database")
     parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--pretrain-dataset", choices=list(CLASSES))
+    parser.add_argument("--pretrain-epochs", type=int, default=5)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--lr", type=float, default=5e-4)
     parser.add_argument("--seed", type=int, default=42)

@@ -1,9 +1,11 @@
-"""Download only the explicitly shared SQLite dataset files."""
+
 
 from contextlib import closing
 from pathlib import Path
 import sqlite3
 import tempfile
+
+from trial_schema import preprocessing_description, trial_relation
 
 FILE_IDS = {
     "bci": "1fprrIocn_bvNifjrBzEBZwq8dWr36hiz",
@@ -32,8 +34,8 @@ def download_dataset(dataset, folder=None):
                 raise ValueError("The shared file is not a SQLite database")
         with closing(sqlite3.connect(partial.resolve().as_uri() + "?mode=ro", uri=True)) as connection:
             connection.execute("SELECT source_sha256 FROM recordings LIMIT 1")
-            connection.execute("SELECT config_json FROM preprocessing LIMIT 1")
-            connection.execute("SELECT signal_npy, class_name, recording_id FROM trials LIMIT 1")
+            preprocessing_description(connection)
+            connection.execute(f"SELECT signal_npy, class_name, recording_id FROM {trial_relation(connection)} LIMIT 1")
             if dataset == "physionet":
                 connection.execute("SELECT task_type FROM recordings LIMIT 1")
             if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":

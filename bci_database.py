@@ -12,6 +12,8 @@ import sqlite3
 import mne
 import numpy as np
 
+from trial_schema import trial_relation
+
 
 CLASSES = {"769": "left_hand", "770": "right_hand", "771": "feet", "772": "tongue"}
 CLASS_IDS = {name: i for i, name in enumerate(CLASSES.values())}
@@ -149,7 +151,7 @@ def build_database(data_dir, output, tmin=0.0, tmax=4.0):
           f"({output.stat().st_size / 1024**2:.1f} MiB)", flush=True)
 
 
-def load_bci_trials(database="datasets/bci_trials.sqlite", subjects=None):
+def load_bci_trials(database="datasets/bci_trials.sqlite", subjects=None, trial_ids=None):
     """Return X, y, channel names, and trial metadata, without splitting/normalizing.
 
     Labels: 0=left hand, 1=right hand, 2=feet, 3=tongue.
@@ -157,15 +159,19 @@ def load_bci_trials(database="datasets/bci_trials.sqlite", subjects=None):
     """
     uri = Path(database).resolve().as_uri() + "?mode=ro"
     with closing(sqlite3.connect(uri, uri=True)) as connection:
-        query = """SELECT t.id, r.subject, r.session, t.event_sample, t.class_name,
+        query = f"""SELECT t.id, r.subject, r.session, t.event_sample, t.class_name,
                           t.sampling_rate, t.channel_names_json, t.signal_npy
-                   FROM trials t JOIN recordings r ON r.id=t.recording_id"""
+                   FROM {trial_relation(connection)} t JOIN recordings r ON r.id=t.recording_id"""
         params = []
         if subjects is not None:
             params = list(subjects)
             if not params:
                 raise ValueError("subjects must not be empty")
             query += " WHERE r.subject IN (" + ",".join("?" for _ in params) + ")"
+        if trial_ids is not None:
+            query += (" AND " if subjects is not None else " WHERE ")
+            query += "t.id IN (SELECT value FROM json_each(?))"
+            params.append(json.dumps(list(trial_ids)))
         cursor = connection.execute(query + " ORDER BY t.id", params)
         signals, labels, metadata = [], [], []
         channel_names, sfreq = None, None

@@ -10,6 +10,8 @@ import sqlite3
 import mne
 import numpy as np
 
+from trial_schema import trial_relation
+
 from bci_database import encode_trial, decode_trial, sha256
 
 
@@ -126,7 +128,7 @@ def build_database(data_dir, output=DEFAULT_DATABASE):
           f"{output.stat().st_size / 1024**3:.2f} GiB", flush=True)
 
 
-def load_physionet_trials(database=DEFAULT_DATABASE, subjects=None, task_type=None):
+def load_physionet_trials(database=DEFAULT_DATABASE, subjects=None, task_type=None, trial_ids=None):
     """Return X, y, channels, metadata. Filter before loading large arrays into RAM.
 
     task_type: 'imagery', 'execution', or None (both).
@@ -144,12 +146,16 @@ def load_physionet_trials(database=DEFAULT_DATABASE, subjects=None, task_type=No
     if task_type:
         conditions.append("r.task_type=?")
         params.append(task_type)
+    if trial_ids is not None:
+        conditions.append("t.id IN (SELECT value FROM json_each(?))")
+        params.append(json.dumps(list(trial_ids)))
     query = """SELECT t.id, r.subject, r.run, r.task_type, t.event_sample,
                       t.class_name, t.sampling_rate, t.channel_names_json, t.signal_npy
-               FROM trials t JOIN recordings r ON r.id=t.recording_id"""
+               FROM {trial_table} t JOIN recordings r ON r.id=t.recording_id"""
     if conditions:
         query += " WHERE " + " AND ".join(conditions)
     with closing(sqlite3.connect(Path(database).resolve().as_uri() + "?mode=ro", uri=True)) as connection:
+        query = query.format(trial_table=trial_relation(connection))
         count = connection.execute("SELECT COUNT(*) FROM (" + query + ")", params).fetchone()[0]
         if not count:
             raise ValueError("No matching trials")
