@@ -54,6 +54,12 @@ class ExperimentConfig:
     trial_ids: list[int] | None = None
     pretrain_dataset: str | None = None
     pretrain_epochs: int = 5
+    d_model: int = 64
+    nhead: int = 4
+    encoder_layers: int = 1
+    weight_decay: float = 0.01
+    embedding_type: str = "sinusoidal"
+    conv_block_type: str = "multi"
 
     def validate(self):
         if self.dataset not in CLASSES:
@@ -229,7 +235,8 @@ def transfer_class_overlap(source_dataset, target_dataset, target_labels, target
 
 
 def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None, *,
-                   pretrained_output=None, alignment_target=None):
+                   pretrained_output=None, alignment_target=None, validation_only=False,
+                   validation_patience=None):
     """Train the existing full-trial model and evaluate once on an 80/20 split."""
     import numpy as np
     import sklearn
@@ -245,6 +252,8 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
     from src.models.model import EEGTransformerModel
 
     config.validate()
+    if validation_only and (config.dataset != "bci" or config.pretrain_dataset or pretrained_output is not None):
+        raise ValueError("Validation-only tuning supports standalone BCI runs")
     output_dir = Path(output_dir) if output_dir else None
     started = time.perf_counter()
 
@@ -282,12 +291,13 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
     kwargs = {}
     if any(value is not None for value in
            (config.labels, config.sessions, config.subjects, config.trial_ids)) or (
-               config.dataset == "bci" and pretrained_output is not None):
+               config.dataset == "bci" and (pretrained_output is not None or validation_only)):
         selected_ids = set(config.trial_ids) if config.trial_ids is not None else None
         kwargs["trial_ids"] = [
             tid for tid, session, subject, label, _ in experiment_trials(database, config.dataset)
             if (config.labels is None or label.replace("_", " ") in config.labels)
-            and (config.dataset != "bci" or pretrained_output is None or session == "T")
+            and (config.dataset != "bci" or
+                 (pretrained_output is None and not validation_only) or session == "T")
             and (config.sessions is None or session in config.sessions)
             and (config.subjects is None or subject in config.subjects)
             and (selected_ids is None or tid in selected_ids)
@@ -362,7 +372,7 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
         sessions = np.array([row["session"] for row in metadata])
         training_pool = np.flatnonzero(sessions == "T")
         test_idx = np.flatnonzero(sessions == "E")
-        if not len(training_pool) or not len(test_idx):
+        if not len(training_pool) or (not validation_only and not len(test_idx)):
             raise ValueError("BCI requires both T and E sessions. Use the updated cache and include both sessions in your filters.")
         train_idx, validation_idx = train_test_split(training_pool, test_size=0.2,
                                                     random_state=config.seed, stratify=y[training_pool])
@@ -370,6 +380,8 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
         train_idx, test_idx = train_test_split(np.arange(len(y)), test_size=0.2,
                                               random_state=config.seed, stratify=y)
     partitions = (train_idx, test_idx) if validation_idx is None else (train_idx, validation_idx, test_idx)
+    if validation_only:
+        partitions = (train_idx, validation_idx)
     if any(len(np.unique(y[idx])) != len(classes) for idx in partitions):
         raise ValueError("Select more trials per class so every partition contains every class")
     train_ids = np.array([metadata[i]["trial_id"] for i in train_idx])
@@ -407,8 +419,9 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
     test_loader = DataLoader(TensorDataset(torch.from_numpy(X_test), torch.from_numpy(y_test)),
                              batch_size=config.batch_size, shuffle=False)
     architecture = dict(input_channels=len(channels), seq_len=X_train.shape[-1],
-                        num_classes=len(classes), d_model=64, nhead=4,
-                        num_encoder_layers=1, embedding_type="sinusoidal", conv_block_type="multi")
+                        num_classes=len(classes), d_model=config.d_model, nhead=config.nhead,
+                        num_encoder_layers=config.encoder_layers, embedding_type=config.embedding_type,
+                        conv_block_type=config.conv_block_type)
     model = EEGTransformerModel(**architecture).to(device)
     if transfer is not None:
         target_state = model.state_dict()
@@ -423,12 +436,15 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
         model.load_state_dict(compatible, strict=False)
         transfer["copied_tensors"] = sorted(compatible)
         transfer["reinitialized_tensors"] = sorted(set(target_state) - compatible.keys())
-    optimizer = torch.optim.AdamW(model.parameters(), lr=config.lr, weight_decay=0.01)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=config.lr, weight_decay=config.weight_decay)
     criterion = torch.nn.CrossEntropyLoss()
     best_state = None
     best_loss = float("inf")
+    best_validation_rank = None
+    stale_epochs = 0
     progress_base = dict(train_count=len(y_train), test_count=len(y_test), device=str(device))
-    print(f"Dataset: {config.dataset}; device: {device}; train/test: {len(y_train)}/{len(y_test)}", flush=True)
+    print(f"Dataset: {config.dataset}; device: {device}; "
+          f"train/validation/test: {len(y_train)}/{len(validation_ids)}/{len(y_test)}", flush=True)
     for epoch in range(1, config.epochs + 1):
         model.train()
         loss_sum, correct, total = 0.0, 0, 0
@@ -453,6 +469,7 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
         if val_loader is not None:
             model.eval()
             val_loss, val_correct = 0.0, 0
+            val_predictions = []
             with torch.no_grad():
                 for xb, yb in val_loader:
                     check_cancel()
@@ -460,15 +477,36 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
                     logits = model(xb)
                     val_loss += criterion(logits, yb).item() * len(yb)
                     val_correct += (logits.argmax(1) == yb).sum().item()
+                    val_predictions.extend(logits.argmax(1).cpu().tolist())
             val_loss /= len(y_val)
-            validation_history.append(dict(epoch=epoch, loss=val_loss, accuracy=val_correct / len(y_val)))
-            metrics.update(validation_loss=val_loss, validation_accuracy=val_correct / len(y_val))
+            val_balanced = float(balanced_accuracy_score(y_val, val_predictions))
+            validation_history.append(dict(epoch=epoch, loss=val_loss, accuracy=val_correct / len(y_val),
+                                           balanced_accuracy=val_balanced))
+            metrics.update(validation_loss=val_loss, validation_accuracy=val_correct / len(y_val),
+                           validation_balanced_accuracy=val_balanced)
+            if validation_only:
+                score = (val_balanced, -val_loss)
+                if best_validation_rank is None or score > best_validation_rank:
+                    best_validation_rank = score
+                    stale_epochs = 0
+                    if output_dir and config.save_weights:
+                        torch.save(model.state_dict(), output_dir / "model.pt")
+                else:
+                    stale_epochs += 1
             print(f"T validation epoch {epoch}: loss={val_loss:.4f}, accuracy={val_correct / len(y_val):.4f}", flush=True)
             if val_loss < best_loss:
                 best_loss = val_loss
                 best_state = {name: tensor.detach().cpu().clone() for name, tensor in model.state_dict().items()}
         report(stage="epoch_complete", **metrics, fraction=epoch / config.epochs, **progress_base)
         print(f"Epoch {epoch}/{config.epochs}: loss={metrics['loss']:.4f}, accuracy={metrics['accuracy']:.4f}", flush=True)
+        if validation_only and validation_patience and stale_epochs >= validation_patience:
+            print(f"Early stopping after epoch {epoch}", flush=True)
+            break
+    if validation_only:
+        best = max(validation_history, key=lambda row: (row["balanced_accuracy"], -row["loss"]))
+        return dict(best_validation=best, validation_history=validation_history, model=architecture,
+                    database_identity=identity, train_count=len(y_train), validation_count=len(y_val),
+                    device=str(device), elapsed_seconds=time.perf_counter() - started)
     if best_state is not None:
         model.load_state_dict(best_state)
     model.eval()
@@ -493,7 +531,7 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
                   gpu=torch.cuda.get_device_name(0) if device.type == "cuda" else None,
                   torch_version=torch.__version__, numpy_version=np.__version__,
                   sklearn_version=sklearn.__version__,
-                  optimizer={"name": "AdamW", "lr": config.lr, "weight_decay": 0.01},
+                  optimizer={"name": "AdamW", "lr": config.lr, "weight_decay": config.weight_decay},
                   normalization="per-channel training mean/std over trials and time",
                   code_sha256={path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                                for path in (Path(__file__), ROOT / "src/models/model.py",
@@ -557,6 +595,12 @@ def cli():
     parser.add_argument("--dataset", choices=list(CLASSES), default="bci")
     parser.add_argument("--database")
     parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--d-model", type=int, default=64)
+    parser.add_argument("--nhead", type=int, default=4)
+    parser.add_argument("--encoder-layers", type=int, default=1)
+    parser.add_argument("--weight-decay", type=float, default=0.01)
+    parser.add_argument("--embedding-type", choices=["sinusoidal", "learnable", "none"], default="sinusoidal")
+    parser.add_argument("--conv-block-type", choices=["single", "multi"], default="multi")
     parser.add_argument("--pretrain-dataset", choices=list(CLASSES))
     parser.add_argument("--pretrain-epochs", type=int, default=5)
     parser.add_argument("--batch-size", type=int, default=8)
