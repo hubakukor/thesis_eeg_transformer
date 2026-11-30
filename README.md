@@ -2,10 +2,12 @@
 
 Transformer-based neural network for EEG motor imagery classification.
 
-Install uv, then sync the locked Windows x64 environment (Python 3.12.3
-and PyTorch 2.6.0 with CUDA 12.4) and launch the dashboard.
+Start the UI from the demo.ipynb file.
+
+Installation:
 
 ```powershell
+winget install --id astral-sh.uv --exact
+uv python install 3.12.3
 uv sync --locked
-uv run --locked streamlit run src/ui/dashboard.py --server.address 127.0.0.1
 ```
