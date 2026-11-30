@@ -5,11 +5,11 @@ from torch.utils.data import DataLoader, TensorDataset
 from torchsummary import summary
 import torch.optim as optim
 import numpy as np
-from loading import load_fif_data, load_for_complete_cross_validation, load_bci_dataset, load_physionet_eeg, make_default_split, match_common_channels
-from train_validate import train_model, evaluate_model
-from datasets import EEGTrialsDataset, EEGCroppedDataset, EEGFixedCenterCropDataset
-from model import EEGTransformerModel, ShallowConvNet, MultiscaleConvolution, TFViT2
-from tf_features import pick_channels_by_name, eeg_to_logspec_stft, evaluate_model_tf
+from src.training.loading import load_fif_data, load_for_complete_cross_validation, load_bci_dataset, load_physionet_eeg, make_default_split, match_common_channels
+from src.training.train_validate import train_model, evaluate_model
+from src.training.datasets import EEGTrialsDataset, EEGCroppedDataset, EEGFixedCenterCropDataset
+from src.models.model import EEGTransformerModel, ShallowConvNet, MultiscaleConvolution, TFViT2
+from src.training.tf_features import pick_channels_by_name, eeg_to_logspec_stft, evaluate_model_tf
 from collections import Counter
 import pandas as pd
 from datetime import datetime
@@ -20,14 +20,6 @@ import matplotlib.pyplot as plt
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import balanced_accuracy_score, accuracy_score
 
-#load data from files
-
-#data directories
-data_dir_c = r"D:\suli\thesis\par2024_two_cmd_c_global\par2024_two_cmd_c_global"
-data_dir_b = r"D:\suli\thesis\par2024_two_cmd_b_global\par2024_two_cmd_b_global"
-data_dir_inv = r"D:\suli\thesis\par2024_inv\par2024_inv"
-data_dir_bci = r"datasets/BCICIV_2a_gdf"
-data_dir_physionet = r"datasets/eeg-motor-movementimagery-dataset-1.0.0/files"
 
 #event libraries:
 
@@ -262,7 +254,7 @@ def normalize_train_stats(Xtr, Xva, Xte):
 
 def main():
     # The dashboard and command line use the same saved experiment runner.
-    from experiments import cli
+    from src.training.experiments import cli
     cli()
 
 

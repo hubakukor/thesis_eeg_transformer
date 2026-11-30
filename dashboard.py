@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
-from trial_schema import experiment_trials
-from experiments import transfer_class_overlap
+from src.databases.trial_schema import experiment_trials
+from src.training.experiments import transfer_class_overlap
 
-from experiments import (ACTIVE, CLASSES, ROOT, RUNS_DIR, ExperimentConfig, cancel_run,
+from src.training.experiments import (ACTIVE, CLASSES, ROOT, RUNS_DIR, ExperimentConfig, cancel_run,
                          get_epochs, get_run, list_runs, recover_interrupted_runs, start_run)
 
 
@@ -91,7 +91,7 @@ def show_details(run):
 
 with st.sidebar:
     st.header("New experiment")
-    from dataset_download import FILE_IDS, download_dataset
+    from src.databases.dataset_download import FILE_IDS, download_dataset
 
     dataset = st.selectbox("Dataset", list(CLASSES), format_func=lambda v: {
         "bci": "BCI IV 2a", "physionet": "PhysioNet · imagery only",
