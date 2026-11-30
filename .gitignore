@@ -1,0 +1,14 @@
+# Local environments and Python caches
+/.venv/
+/.venv-*/
+/.uv-cache/
+/.uv-tools/
+/.idea/
+__pycache__/
+*.py[cod]
+
+# Data, checkpoints, and experiment outputs
+/datasets/
+/checkpoints/
+/experiment_runs/
+/results_xlsx/
