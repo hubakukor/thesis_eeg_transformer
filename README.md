@@ -7,10 +7,17 @@ work without downloading previous experiments or running historical sweeps.
 ## Setup
 
 The locked environment targets Windows x64, Python 3.12.3, and PyTorch 2.6.0 with
-CUDA 12.4. Install uv, then run from the repository root:
+CUDA 12.4. Run these installation commands from the repository root:
 
 ```powershell
+winget install --id astral-sh.uv --exact
+uv python install 3.12.3
 uv sync --locked
+```
+
+Start the UI from `demo.ipynb`, or launch it directly from the repository root:
+
+```powershell
 uv run --locked streamlit run src/ui/dashboard.py --server.address 127.0.0.1
 ```
 
