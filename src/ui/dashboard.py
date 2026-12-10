@@ -26,6 +26,8 @@ def comparison_frame(runs):
         classes = result.get("class_names") or config.get("labels") or CLASSES[config["dataset"]]
         rows.append({"run_id": run["id"], "name": config["name"], "dataset": config["dataset"],
                      "status": run["status"],
+                     "sweep": result.get("sweep_id"),
+                     "validation_balanced_accuracy": result.get("best_validation", {}).get("balanced_accuracy"),
                      "test_accuracy": result.get("accuracy"),
                      "balanced_accuracy": result.get("balanced_accuracy"),
                      "test_loss": result.get("test_loss"),
@@ -45,10 +47,10 @@ def comparison_frame(runs):
 def show_details(run):
     config = json.loads(run["config_json"])
     st.write(f"**{config['name'] or run['id']}** · {config['dataset'].upper()} · {run['status']}")
-    if run["result_json"]:
+    if run["result_json"] and not run["id"].startswith("sweep_"):
         result = json.loads(run["result_json"])
         if result.get("validation_history"):
-            with st.expander(f"T validation history · best epoch {result['best_epoch']}"):
+            with st.expander(f"T validation history · best epoch {result.get('best_epoch', result.get('best_validation', {}).get('epoch', 'unknown'))}"):
                 st.dataframe(pd.DataFrame(result["validation_history"]), hide_index=True)
         if result.get("pretraining"):
             source = result["pretraining"]
@@ -93,21 +95,9 @@ def show_details(run):
 
 with st.sidebar:
     st.header("New experiment")
-    from src.databases.dataset_download import FILE_IDS, download_dataset
-
     dataset = st.selectbox("Dataset", list(CLASSES), format_func=lambda v: {
         "bci": "BCI IV 2a", "physionet": "PhysioNet · imagery only",
     }.get(v, v))
-    if dataset in FILE_IDS and st.button("Download dataset", width="stretch"):
-        try:
-            with st.spinner("Checking dataset and downloading if needed. Large files may take several minutes..."):
-                path, downloaded = download_dataset(dataset)
-            if downloaded:
-                st.success(f"Downloaded and validated: {path.name}")
-            else:
-                st.info(f"Already in the project's datasets folder: {path.name}")
-        except Exception as exc:
-            st.error(f"Dataset download failed: {exc}")
     database = ROOT / "datasets" / f"{dataset}_trials.sqlite"
     labels, subjects, trial_ids = [], [], []
     rows = []
@@ -125,54 +115,85 @@ with st.sidebar:
             trial_ids = st.multiselect("Trial IDs", list(options), format_func=options.__getitem__,
                                        key=f"trials_{dataset}")
             st.caption(f"{len(trial_ids or options):,} matching trials")
-    pretrain_dataset = st.selectbox(
-        "Pretraining dataset", [None, *(name for name in CLASSES if name != dataset)],
-        format_func=lambda name: name or "None (train from scratch)",
-        help="Transfer uses shared classes and electrodes and aligns sampling rates in memory. "
-             "The main dataset filters define the fine-tuning and test trials.",
-        key=f"pretrain_{dataset}",
-    )
     transfer_ready = True
-    if pretrain_dataset:
-        source_db = ROOT / "datasets" / f"{pretrain_dataset}_trials.sqlite"
-        if not source_db.is_file():
-            st.warning(f"Pretraining database is missing: {source_db.name}")
-            transfer_ready = False
-        else:
-            selected = set(trial_ids)
-            target_rows = [row for row in rows if not selected or row[0] in selected]
-            shared, _ = transfer_class_overlap(
-                pretrain_dataset, dataset,
-                {row[3].replace("_", " ") for row in target_rows},
-                {row[2] for row in target_rows},
-            )
-            st.write("**Shared classes** " + (", ".join(sorted(shared)) or "None"))
-            if len(shared) < 2:
-                st.warning("Transfer learning requires at least two shared classes.")
-                transfer_ready = False
-    with st.form("experiment_form"):
-        name = st.text_input("Experiment name", placeholder="Optional descriptive name", max_chars=120)
+    with st.expander("Pretraining"):
+        pretrain_dataset = st.selectbox(
+            "Pretraining dataset", [None, *(name for name in CLASSES if name != dataset)],
+            format_func=lambda name: name or "None (train from scratch)",
+            help="Transfer uses shared classes and electrodes and aligns sampling rates in memory. "
+                 "The main dataset filters define the fine-tuning and test trials.",
+            key=f"pretrain_{dataset}",
+        )
         pretrain_epochs = st.number_input("Pretraining epochs", min_value=1, max_value=1000, value=5, step=1)
-        epochs = st.number_input("Epochs", min_value=1, max_value=1000, value=5, step=1)
-        batch_size = st.selectbox("Batch size", [1, 2, 4, 8, 16, 32, 64], index=3)
+        pretrain_lr = st.number_input("Pretraining learning rate", min_value=0.0000001, max_value=1.0,
+                                     value=ExperimentConfig().lr, step=0.0001, format="%.7f")
+        if pretrain_dataset:
+            source_db = ROOT / "datasets" / f"{pretrain_dataset}_trials.sqlite"
+            if not source_db.is_file():
+                st.warning(f"Pretraining database is missing: {source_db.name}")
+                transfer_ready = False
+            else:
+                selected = set(trial_ids)
+                target_rows = [row for row in rows if not selected or row[0] in selected]
+                shared, _ = transfer_class_overlap(
+                    pretrain_dataset, dataset,
+                    {row[3].replace("_", " ") for row in target_rows},
+                    {row[2] for row in target_rows},
+                )
+                labels = sorted(shared)
+                st.write("**Shared classes** " + (", ".join(sorted(shared)) or "None"))
+                if len(shared) < 2:
+                    st.warning("Transfer learning requires at least two shared classes.")
+                    transfer_ready = False
+    model_type = st.selectbox("Model", ["transformer", "whole_trial_spatial_vit"],
+                              format_func=lambda value: {"transformer": "Time-series classification model",
+                                                         "whole_trial_spatial_vit": "Whole Trial ViT"}[value])
+    with st.form("experiment_form"):
+        split_protocol = st.selectbox("Split protocol", ["default", "subject"]
+                                      if dataset == "bci" or model_type == "whole_trial_spatial_vit" else ["default"])
+        model_ready = model_type != "whole_trial_spatial_vit" or (dataset.startswith("par2024_") and not pretrain_dataset)
+        if not model_ready:
+            st.warning("Whole Trial Spatial ViT requires a Para2024 dataset with pretraining set to None.")
+        st.caption("Subject split holds out entire subjects. Match seed and filters between models.")
+        name = st.text_input("Experiment name", placeholder="Optional descriptive name", max_chars=120)
+        epochs = st.number_input("Epochs", min_value=1, max_value=1000, value=ExperimentConfig().epochs, step=1)
+        batch_size = st.selectbox("Batch size", [1, 2, 4, 8, 16, 32, 64], index=2)
         lr = st.number_input("Learning rate", min_value=0.0000001, max_value=1.0,
-                             value=0.0005, step=0.0001, format="%.7f")
+                             value=ExperimentConfig().lr, step=0.0001, format="%.7f")
+        defaults = ExperimentConfig()
+        d_model = st.number_input("Embedding dimension", min_value=1, value=defaults.d_model, step=1)
+        nhead = st.number_input("Attention heads", min_value=1, value=defaults.nhead, step=1)
+        encoder_layers = st.number_input("Encoder layers", min_value=1, value=defaults.encoder_layers, step=1)
+        dropout = st.number_input("Dropout", min_value=0.0, max_value=0.99, value=defaults.dropout, step=0.05)
+        weight_decay = st.number_input("Weight decay", min_value=0.0, value=defaults.weight_decay, step=0.001, format="%.5f")
+        dim_feedforward = defaults.dim_feedforward
+        embedding_type = defaults.embedding_type
+        conv_block_type = defaults.conv_block_type
+        if model_type == "transformer":
+            dim_feedforward = st.number_input("Feed-forward dimension", min_value=1, value=defaults.dim_feedforward, step=1)
+            embedding_type = st.selectbox("Positional embedding", ["sinusoidal", "learnable", "none"])
+            conv_block_type = st.selectbox("Convolution block", ["multi", "single"])
+            st.caption("Multiscale temporal kernels follow the database sampling rate; fixed convolution uses 25 samples.")
+        else:
+            st.caption("Whole Trial ViT uses learned spatial positions and a feed-forward width of four times the embedding dimension.")
         seed = st.number_input("Random seed", min_value=0, max_value=4294967295, value=42, step=1)
         save_weights = st.checkbox("Save trained model weights", value=True)
-        submitted = st.form_submit_button("Start experiment", type="primary", width="stretch", disabled=not transfer_ready)
-    st.caption(("BCI: 80/20 within T for training and validation, then E for testing. "
-                if dataset == "bci" else "Fixed 80/20 stratified trial split. ") +
-               "Training-only channel z-score · "
-               "AdamW · full trials · one active experiment at a time.")
+        submitted = st.form_submit_button("Start experiment", type="primary", width="stretch", disabled=not (transfer_ready and model_ready))
+    st.caption("Default BCI split uses T train/validation and E test. Subject split keeps entire subjects apart. "
+               "Normalization uses training data only; Whole Trial Spatial ViT supports standalone Para2024.")
     if not database.exists():
         st.error(f"Missing database: {database.name}")
     if submitted:
         try:
-            config = ExperimentConfig(dataset=dataset, epochs=int(epochs), batch_size=batch_size,
+            config = ExperimentConfig(model_type=model_type, split_protocol=split_protocol, dataset=dataset, epochs=int(epochs), batch_size=batch_size,
                                       lr=float(lr), seed=int(seed), name=name, save_weights=save_weights,
+                                      d_model=int(d_model), nhead=int(nhead), encoder_layers=int(encoder_layers),
+                                      dropout=float(dropout), weight_decay=float(weight_decay),
+                                      dim_feedforward=int(dim_feedforward), embedding_type=embedding_type, conv_block_type=conv_block_type,
                                       labels=labels or None,
                                       subjects=subjects or None, trial_ids=trial_ids or None,
-                                      pretrain_dataset=pretrain_dataset, pretrain_epochs=int(pretrain_epochs))
+                                      pretrain_dataset=pretrain_dataset, pretrain_epochs=int(pretrain_epochs),
+                                      pretrain_lr=float(pretrain_lr))
             st.session_state["selected_run"] = start_run(config)
             st.success("Experiment started")
         except Exception as exc:
@@ -185,6 +206,7 @@ live, history = st.tabs(["Live experiment", "Compare saved results"])
 def live_panel():
     recover_interrupted_runs()
     runs = list_runs()
+    runs = [run for run in runs if not run["id"].startswith("sweep_")]
     active = next((run for run in runs if run["status"] in ACTIVE), None)
     selected = get_run(st.session_state.get("selected_run", ""))
     run = active or selected or (runs[0] if runs else None)
@@ -224,6 +246,9 @@ with history:
     if source_filter != "Any":
         runs = [r for r in runs if
                 (json.loads(r["config_json"]).get("pretrain_dataset") or "None") == source_filter]
+    sweep_ids = sorted({json.loads(r["result_json"])["sweep_id"] for r in runs if r["id"].startswith("sweep_")})
+    sweep_filter = st.selectbox("Sweep", ["All", "Standalone runs", *sweep_ids])
+    search = st.text_input("Search results", placeholder="Run name or ID").strip().casefold()
     class_count = st.selectbox("Number of classes", ["Any", 2, 3, 4, 5])
     required_classes = st.multiselect("Classes used", sorted({label for names in CLASSES.values() for label in names}))
     session_filter = st.text_input("Session used", help="Matches an explicitly selected session.").strip()
@@ -234,6 +259,13 @@ with history:
     for run in runs:
         config = json.loads(run["config_json"])
         result = json.loads(run["result_json"]) if run["result_json"] else {}
+        sweep_id = result.get("sweep_id")
+        if sweep_filter == "Standalone runs" and sweep_id:
+            continue
+        if sweep_filter in sweep_ids and sweep_id != sweep_filter:
+            continue
+        if search and search not in f"{run['id']} {config.get('name', '')}".casefold():
+            continue
         classes = result.get("class_names") or config.get("labels") or CLASSES[config["dataset"]]
         if (class_count == "Any" or len(classes) == class_count) and set(required_classes) <= set(classes):
             if session_filter and session_filter not in (config.get("sessions") or []):
@@ -250,6 +282,7 @@ with history:
             "Name": "name",
             "Test accuracy": "test_accuracy",
             "Balanced accuracy": "balanced_accuracy",
+            "Validation balanced accuracy": "validation_balanced_accuracy",
         }
         order = st.selectbox("Sort results by", list(sort_options))
         if order == "Name":
@@ -268,7 +301,7 @@ with history:
             "balanced_accuracy": st.column_config.NumberColumn(format="%.4f"),
         })
         st.download_button("Export results CSV", frame.to_csv(index=False), "eeg_experiments.csv", "text/csv")
-        completed = frame[frame["status"] == "completed"]
+        completed = frame[frame["test_accuracy"].notna()]
         if not completed.empty:
             st.caption("Compare runs within the same dataset; their classes and difficulty differ.")
             st.bar_chart(completed.set_index("run_id")[["test_accuracy", "balanced_accuracy"]])
@@ -290,16 +323,23 @@ with history:
                             st.json(config)
                         if run["result_json"]:
                             result = json.loads(run["result_json"])
-                            st.metric("Accuracy", f"{result['accuracy']:.2%}")
-                            st.metric("Balanced accuracy", f"{result['balanced_accuracy']:.2%}")
                             with st.expander("Model parameters", expanded=True):
                                 if result.get("model"):
                                     st.json(result["model"])
                                 else:
                                     st.caption("This run has no saved model parameters.")
-                            st.caption("Confusion matrix · rows are true classes, columns are predicted classes")
-                            st.dataframe(pd.DataFrame(result["confusion_matrix"], index=result["class_names"],
-                                                      columns=result["class_names"]))
+                            if result.get("best_validation"):
+                                best = result["best_validation"]
+                                st.metric("Validation balanced accuracy", f"{best['balanced_accuracy']:.2%}")
+                                st.caption(f"Best epoch {best['epoch']} ? test set reserved")
+                                history_frame = pd.DataFrame(result["validation_history"]).set_index("epoch")
+                                st.line_chart(history_frame[["balanced_accuracy"]])
+                            else:
+                                st.metric("Accuracy", f"{result['accuracy']:.2%}")
+                                st.metric("Balanced accuracy", f"{result['balanced_accuracy']:.2%}")
+                                st.caption("Confusion matrix · rows are true classes, columns are predicted classes")
+                                st.dataframe(pd.DataFrame(result["confusion_matrix"], index=result["class_names"],
+                                                          columns=result["class_names"]))
                         else:
                             st.caption("Model parameters and confusion matrix are available after a run completes.")
                         epoch_data = get_epochs(run_id)

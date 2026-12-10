@@ -15,7 +15,6 @@ dependencies = [
     "torchsummary==1.5.1",
     "streamlit==1.67.0",
     "psutil==7.0.0",
-    "gdown==6.5.2",
     "openpyxl==3.1.5",
     "onnx==1.18.0",
 ]

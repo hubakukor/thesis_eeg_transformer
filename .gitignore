@@ -12,3 +12,12 @@ __pycache__/
 /checkpoints/
 /experiment_runs/
 /results_xlsx/
+
+# Local historical source; do not upload
+/archive/
+
+# Local experiments and scratch tools
+/experiment_runs_sampling_rate_v2/
+/.tmp_pdf_reader/
+/thesis_previous_extracted.txt
+/augmentation_queue.log
