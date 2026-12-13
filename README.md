@@ -1,8 +1,6 @@
 # EEG classification experiments
+A custom model for EEG signal classification.
 
-A Streamlit interface for the time-series EEG Transformer and whole-trial spatial
-Vision Transformer. Training, cancellation, logs, metrics, and local result history
-work without downloading previous experiments or running historical sweeps.
 
 ## Setup
 
