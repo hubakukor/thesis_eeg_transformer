@@ -8,7 +8,8 @@ __pycache__/
 *.py[cod]
 
 # Data, checkpoints, and experiment outputs
-/datasets/
+/datasets/*
+!/datasets/.gitkeep
 /checkpoints/
 /experiment_runs/
 /results_xlsx/
@@ -21,3 +22,6 @@ __pycache__/
 /.tmp_pdf_reader/
 /thesis_previous_extracted.txt
 /augmentation_queue.log
+
+# Separate local CTNet environment
+.venv-ctnet/
