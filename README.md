@@ -13,7 +13,17 @@ uv python install 3.12.3
 uv sync --locked
 ```
 
-Start the UI from `demo.ipynb`
+## Start the UI
+
+Open `demo.ipynb` and select the project's `.venv` Python environment
+as the notebook kernel before running its cells. This ensures the notebook
+uses the dependencies installed by `uv sync --locked`.
+
+Alternatively, start the UI directly from the repository root:
+
+```powershell
+uv run streamlit run src/ui/dashboard.py
+```
 
 CUDA is used when available; otherwise training uses the CPU.
 
