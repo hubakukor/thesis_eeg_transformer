@@ -92,7 +92,7 @@ class ExperimentConfig:
             raise ValueError("Unknown image representation")
         if self.image_representation == "interpolated" and self.model_type != "cnn_vit":
             raise ValueError("Interpolated maps currently use cnn_vit; electrode-token models require chessboard cells")
-        if self.model_type not in ("transformer", *VIT_MODELS):
+        if self.model_type not in ("transformer", "eegconformer", "shallowfbcspnet", "ctnet", *VIT_MODELS):
             raise ValueError("Unknown model type")
         if self.split_protocol not in ("default", "subject"):
             raise ValueError("Unknown split protocol")
@@ -294,7 +294,9 @@ def transfer_class_overlap(source_dataset, target_dataset, target_labels, target
 def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None, *,
                    pretrained_output=None, alignment_target=None, validation_only=False,
                    validation_patience=10, validation_min_epochs=20, diagnostic_per_class=None, augmentation_protocol=None,
-                   partition_seed=None, source_no_test=False, initial_checkpoint=None):
+                   partition_seed=None, source_no_test=False, initial_checkpoint=None,
+                   reset_classifier=False, trainable_prefixes=None, epoch_zero_validation=False,
+                   recalibrate_batchnorm=False, classifier_lr=None, comparison_preflight=None):
     """Train a selected model using the configured trial/session/subject protocol."""
     validate_output_directory(output_dir)
     import numpy as np
@@ -598,11 +600,23 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
                                   generator=torch.Generator().manual_seed(config.seed))
         test_loader = DataLoader(TensorDataset(torch.from_numpy(X_test), torch.from_numpy(y_test)),
                                  batch_size=config.batch_size, shuffle=False)
+    if comparison_preflight is not None:
+        comparison_preflight(dict(train_trial_ids=train_ids, validation_trial_ids=validation_ids,
+                                  test_trial_ids=test_ids, channel_mean=mean, channel_std=std),
+                             channels, classes, sampling_rate, X_train.shape[-1])
     architecture = dict(input_channels=len(channels), seq_len=X_train.shape[-1],
                         num_classes=len(classes), d_model=config.d_model, nhead=config.nhead,
                         num_encoder_layers=config.encoder_layers, embedding_type=config.embedding_type,
                         conv_block_type=config.conv_block_type)
-    if config.model_type in VIT_MODELS:
+    if config.model_type == "ctnet":
+        from src.models.ctnet_baseline import build_baseline
+        model, architecture = build_baseline("ctnet", len(channels), len(classes), X_train.shape[-1])
+        model = model.to(device)
+    elif config.model_type in ("eegconformer", "shallowfbcspnet"):
+        from src.models.literature_baselines import build_baseline
+        model, architecture = build_baseline(config.model_type, len(channels), len(classes), X_train.shape[-1])
+        model = model.to(device)
+    elif config.model_type in VIT_MODELS:
         from src.models.whole_trial_vit import WholeTrialViT, WholeTrialSpatialViT
         model_class = dict(whole_trial_vit=WholeTrialViT,
                            whole_trial_spatial_vit=WholeTrialSpatialViT)[config.model_type]
@@ -644,7 +658,31 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
         transfer["reinitialized_tensors"] = sorted(set(target_state) - compatible.keys())
     if initial_checkpoint is not None:
         model.load_state_dict(torch.load(initial_checkpoint, map_location=device, weights_only=True), strict=True)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=config.lr, weight_decay=config.weight_decay)
+    frozen_modules = []
+    if reset_classifier:
+        model.fc.reset_parameters()
+    if trainable_prefixes is not None:
+        for name, parameter in model.named_parameters():
+            parameter.requires_grad_(name.startswith(tuple(trainable_prefixes)))
+        if not any(p.requires_grad for p in model.parameters()):
+            raise ValueError("Transfer strategy selects no trainable parameters")
+        for name, module in model.named_modules():
+            parameters = list(module.parameters())
+            if parameters and not any(p.requires_grad for p in parameters):
+                frozen_modules.append(module)
+    if output_dir and initial_checkpoint is not None:
+        (output_dir / "transfer_strategy.json").write_text(json.dumps(dict(
+            initial_checkpoint=str(initial_checkpoint), reset_classifier=reset_classifier,
+            trainable_prefixes=trainable_prefixes,
+            trainable_parameters=[n for n,p in model.named_parameters() if p.requires_grad]),indent=2))
+    if classifier_lr is not None:
+        if not math.isfinite(classifier_lr) or classifier_lr <= 0:
+            raise ValueError("Classifier learning rate must be finite and positive")
+        groups = [dict(params=[p for n,p in model.named_parameters() if p.requires_grad and not n.startswith("fc.")],lr=config.lr),
+                  dict(params=[p for n,p in model.named_parameters() if p.requires_grad and n.startswith("fc.")],lr=classifier_lr)]
+    else:
+        groups = model.parameters()
+    optimizer = torch.optim.AdamW(groups, lr=config.lr, weight_decay=config.weight_decay)
     criterion = torch.nn.CrossEntropyLoss()
     best_state = None
     best_loss = float("inf")
@@ -654,10 +692,52 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
     progress_base = dict(train_count=len(y_train), test_count=len(y_test), device=str(device))
     print(f"Dataset: {config.dataset}; device: {device}; "
           f"train/validation/test: {len(y_train)}/{len(validation_ids)}/{len(y_test)}", flush=True)
+    if epoch_zero_validation or recalibrate_batchnorm:
+        if val_loader is None or not validation_only:
+            raise ValueError("Transfer diagnostics require validation-based training")
+        diagnostics = []
+        def measure_initial(stage):
+            nonlocal best_validation_rank, best_confusion, best_restore_rank, best_state
+            model.eval()
+            loss_sum, predictions = 0., []
+            with torch.no_grad():
+                for xb,yb in val_loader:
+                    check_cancel()
+                    xb,yb=xb.to(device),yb.to(device)
+                    logits=evaluation_logits(xb)
+                    loss_sum += criterion(logits,yb).item()*len(yb)
+                    predictions.extend(logits.argmax(1).cpu().tolist())
+            metrics=dict(epoch=0,stage=stage,loss=loss_sum/len(y_val),
+                         accuracy=float(accuracy_score(y_val,predictions)),
+                         balanced_accuracy=float(balanced_accuracy_score(y_val,predictions)))
+            diagnostics.append(metrics)
+            validation_history.append(metrics)
+            score=(metrics["balanced_accuracy"],-metrics["loss"])
+            if best_validation_rank is None or score > best_validation_rank:
+                best_validation_rank=score
+                best_restore_rank=score
+                best_confusion=confusion_matrix(y_val,predictions,labels=list(range(len(classes)))).tolist()
+                best_state={n:t.detach().cpu().clone() for n,t in model.state_dict().items()}
+                if output_dir and config.save_weights:torch.save(model.state_dict(),output_dir/"model.pt")
+            print(f"Epoch zero {stage}: accuracy={metrics['accuracy']:.4f}, balanced accuracy={metrics['balanced_accuracy']:.4f}",flush=True)
+        measure_initial("before_recalibration")
+        if recalibrate_batchnorm:
+            from src.training.transfer_diagnostics import recalibrate_bn
+            calibration_loader=DataLoader(train_ds if streaming else train_loader.dataset,
+                                          batch_size=config.batch_size,shuffle=False)
+            recalibrate_bn(model,calibration_loader,device,check_cancel)
+            measure_initial("after_recalibration")
+        if output_dir:
+            (output_dir/"epoch_zero_validation.json").write_text(json.dumps(diagnostics,indent=2))
+            (output_dir/"adaptation_settings.json").write_text(json.dumps(dict(
+                batchnorm_training_only=recalibrate_batchnorm,backbone_lr=config.lr,
+                classifier_lr=config.lr if classifier_lr is None else classifier_lr),indent=2))
     for epoch in range(1, config.epochs + 1):
         if cropping:
             train_ds.epoch = epoch
         model.train()
+        for frozen_module in frozen_modules:
+            frozen_module.eval()
         loss_sum, correct, total = 0.0, 0, 0
         for batch, (xb, yb) in enumerate(train_loader, 1):
             if protocol_evaluation and augmentation_protocol.get("matched_updates", True) and batch > math.ceil(len(train_ids) / config.batch_size):
@@ -771,6 +851,7 @@ def run_experiment(config, output_dir=None, on_progress=None, is_cancelled=None,
                   protocol="stratified 80/20 trial split; training-only channel z-score; fixed epochs")
     check_cancel()
     result["model_type"] = config.model_type
+    result["parameter_count"] = sum(p.numel() for p in model.parameters())
     result["split_protocol"] = config.split_protocol
     result["subject_partition"] = subject_partition
     if config.model_type in VIT_MODELS:

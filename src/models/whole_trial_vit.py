@@ -57,11 +57,14 @@ def normalize_images(train, *others):
 
 
 class WholeTrialViT(nn.Module):
-    def __init__(self, num_classes, d_model=32, nhead=4, num_encoder_layers=1, dropout=.1):
+    def __init__(self, num_classes, d_model=32, nhead=4, num_encoder_layers=1, dropout=.1, occupied=None):
         super().__init__()
         self.patch = nn.Conv2d(2, d_model, 4, stride=4)
-        self.register_buffer('occupied', torch.tensor([r*8+c for r,c in PARA_GRID.values()]))
-        self.position = nn.Parameter(torch.randn(1, 63, d_model)*.02)
+        occupied = [r*8+c for r,c in PARA_GRID.values()] if occupied is None else list(occupied)
+        if not occupied or len(set(occupied)) != len(occupied) or any(i < 0 or i >= 64 for i in occupied):
+            raise ValueError('Occupied cells must be unique indices in an 8x8 grid')
+        self.register_buffer('occupied', torch.tensor(occupied, dtype=torch.long))
+        self.position = nn.Parameter(torch.randn(1, len(occupied), d_model)*.02)
         layer = nn.TransformerEncoderLayer(d_model, nhead, 4*d_model, dropout,
             activation='gelu', batch_first=True, norm_first=True)
         self.encoder = nn.TransformerEncoder(layer, num_encoder_layers)
@@ -74,11 +77,14 @@ class WholeTrialViT(nn.Module):
 
 class WholeTrialSpatialViT(WholeTrialViT):
     """This is the best performing model on the b global database"""
-    def __init__(self, num_classes, d_model=32, nhead=4, num_encoder_layers=1, dropout=.1):
-        super().__init__(num_classes, d_model, nhead, num_encoder_layers, dropout)
+    def __init__(self, num_classes, d_model=32, nhead=4, num_encoder_layers=1, dropout=.1, occupied=None, head_activation='gelu'):
+        super().__init__(num_classes, d_model, nhead, num_encoder_layers, dropout, occupied)
+        if head_activation not in ('gelu', 'leaky_relu'):
+            raise ValueError('Unknown head activation')
+        activation = nn.GELU() if head_activation == 'gelu' else nn.LeakyReLU(.1)
         self.patch = nn.Sequential(nn.AvgPool2d(4), nn.Conv2d(2, d_model, 1))
         self.head = nn.Sequential(nn.LayerNorm(d_model), nn.Flatten(),
-            nn.Linear(63*d_model, d_model), nn.GELU(), nn.Dropout(dropout),
+            nn.Linear(len(self.occupied)*d_model, d_model), activation, nn.Dropout(dropout),
             nn.Linear(d_model, num_classes))
 
     def forward(self, x):
