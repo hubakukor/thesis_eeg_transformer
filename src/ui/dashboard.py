@@ -30,8 +30,8 @@ with st.expander("Evaluate saved model", expanded=False):
             format_func=lambda i: f"{saved[i]['model']} · {saved[i]['dataset']} · seed {saved[i]['seed']}")
         st.caption("Inference only, using the original saved test trials and training normalization. Results are saved separately.")
         if st.button("Evaluate saved model"):
-            environment = ".venv-ctnet" if saved[selected]["model"] == "CTNet" else ".venv"
-            python = ROOT / environment / "Scripts/python.exe"
+            import sys
+            python = Path(sys.executable)
             with st.spinner("Evaluating saved checkpoint…"):
                 completed = subprocess.run([str(python), "-m", "src.training.evaluate_saved", "--index", str(selected)],
                     cwd=ROOT, capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW)
@@ -39,9 +39,9 @@ with st.expander("Evaluate saved model", expanded=False):
                 st.error("Evaluation failed. Original results have not been changed.")
                 st.code(completed.stderr or completed.stdout)
             else:
-                st.session_state["saved_evaluation_folder"] = completed.stdout.strip().splitlines()[-1]
-        if st.session_state.get("saved_evaluation_folder"):
-            evaluation_folder = Path(st.session_state["saved_evaluation_folder"])
+                st.session_state["proposed_saved_evaluation_folder"] = completed.stdout.strip().splitlines()[-1]
+        if st.session_state.get("proposed_saved_evaluation_folder"):
+            evaluation_folder = Path(st.session_state["proposed_saved_evaluation_folder"])
             payload = (evaluation_folder / "result.json").read_text()
             evaluation = json.loads(payload)
             st.write(f"**{evaluation['config']['model_type']} · {evaluation['config']['dataset']} · seed {evaluation['config']['seed']}**")

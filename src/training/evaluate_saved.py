@@ -18,7 +18,8 @@ OUTPUT = ROOT / "experiment_runs_sampling_rate_v2/saved_model_evaluations"
 
 
 def catalog():
-    return json.loads((CATALOG / "manifest.json").read_text())
+    return [e for e in json.loads((CATALOG / "manifest.json").read_text())
+            if e["model"] == "Proposed_Transformer"]
 
 
 def checkpoint_path(entry):
@@ -81,21 +82,13 @@ def evaluate(index):
     x /= std
     if not np.isfinite(x).all():
         raise ValueError("Nonfinite normalized input")
-    model_type = config["model_type"]
-    if model_type == "transformer":
-        from src.models.model import EEGTransformerModel
-        arch = reference["model"]
-        if rate != arch["sampling_rate"] or x.shape[-1] != arch["seq_len"]:
-            raise ValueError("Rate/window differs")
-        model = EEGTransformerModel(**arch)
-    else:
-        if model_type == "ctnet":
-            from src.models.ctnet_baseline import build_baseline
-        else:
-            from src.models.literature_baselines import build_baseline
-        if x.shape[-1] != reference["model"]["n_times"]:
-            raise ValueError("Trial window differs")
-        model, _ = build_baseline(model_type, x.shape[1], len(classes), x.shape[-1])
+    if config["model_type"] != "transformer":
+        raise ValueError("Saved-model evaluation supports only the proposed Transformer")
+    from src.models.model import EEGTransformerModel
+    arch = reference["model"]
+    if rate != arch["sampling_rate"] or x.shape[-1] != arch["seq_len"]:
+        raise ValueError("Rate/window differs")
+    model = EEGTransformerModel(**arch)
     model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True), strict=True)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device).eval()
