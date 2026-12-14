@@ -17,6 +17,43 @@ st.set_page_config(page_title="EEG Experiment Lab", layout="wide")
 st.title("EEG Classification Experiments")
 st.caption("Configure a Transformer run, follow training, and compare saved experiments.")
 
+with st.expander("Evaluate saved model", expanded=False):
+    from src.training.evaluate_saved import catalog
+    import subprocess
+    try:
+        saved = catalog()
+    except (OSError, ValueError) as exc:
+        saved = []
+        st.info(f"Saved-model manifest unavailable: {exc}")
+    if saved:
+        selected = st.selectbox("Trained checkpoint", range(len(saved)),
+            format_func=lambda i: f"{saved[i]['model']} · {saved[i]['dataset']} · seed {saved[i]['seed']}")
+        st.caption("Inference only, using the original saved test trials and training normalization. Results are saved separately.")
+        if st.button("Evaluate saved model"):
+            environment = ".venv-ctnet" if saved[selected]["model"] == "CTNet" else ".venv"
+            python = ROOT / environment / "Scripts/python.exe"
+            with st.spinner("Evaluating saved checkpoint…"):
+                completed = subprocess.run([str(python), "-m", "src.training.evaluate_saved", "--index", str(selected)],
+                    cwd=ROOT, capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW)
+            if completed.returncode:
+                st.error("Evaluation failed. Original results have not been changed.")
+                st.code(completed.stderr or completed.stdout)
+            else:
+                st.session_state["saved_evaluation_folder"] = completed.stdout.strip().splitlines()[-1]
+        if st.session_state.get("saved_evaluation_folder"):
+            evaluation_folder = Path(st.session_state["saved_evaluation_folder"])
+            payload = (evaluation_folder / "result.json").read_text()
+            evaluation = json.loads(payload)
+            st.write(f"**{evaluation['config']['model_type']} · {evaluation['config']['dataset']} · seed {evaluation['config']['seed']}**")
+            a, b = st.columns(2)
+            a.metric("Test accuracy", f"{evaluation['accuracy']:.2%}")
+            b.metric("Balanced accuracy", f"{evaluation['balanced_accuracy']:.2%}")
+            st.dataframe(pd.DataFrame(evaluation["confusion_matrix"], index=evaluation["class_names"], columns=evaluation["class_names"]))
+            if not evaluation["predictions_match_original"]:
+                st.warning("Predictions differ from the original evaluation. Numerical/device differences may affect inference; inspect the saved report.")
+            st.caption(f"Evaluation saved to {evaluation_folder}")
+            st.download_button("Download evaluation JSON", payload, file_name="saved_model_evaluation.json")
+
 
 def comparison_frame(runs):
     rows = []

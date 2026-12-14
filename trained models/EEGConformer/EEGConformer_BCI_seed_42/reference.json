@@ -1,0 +1,69 @@
+{
+  "model": {
+    "name": "eegconformer",
+    "n_times": 1001,
+    "implementation": "braindecode 0.8.1",
+    "constructor": {
+      "n_chans": 22,
+      "n_outputs": 4,
+      "n_times": 1001,
+      "add_log_softmax": false,
+      "final_fc_length": "auto"
+    },
+    "native_defaults": {
+      "n_filters_time": "40",
+      "filter_time_length": "25",
+      "pool_time_length": "75",
+      "pool_time_stride": "15",
+      "drop_prob": "0.5",
+      "att_depth": "6",
+      "att_heads": "10",
+      "att_drop_prob": "0.5",
+      "return_features": "False",
+      "chs_info": "None",
+      "input_window_seconds": "None",
+      "sfreq": "None",
+      "n_classes": "None",
+      "n_channels": "None",
+      "input_window_samples": "None"
+    },
+    "source_sha256": "bb039c6293bd8af128a6078c40fdca810203cc8f7d9e9c1b6c5284389864030d",
+    "adaptations": [
+      "automatic classifier dimensions",
+      "raw logits for cross-entropy"
+    ],
+    "temporal_policy": "native sample-count kernels and pooling; no scaling at 500 Hz"
+  },
+  "class_names": [
+    "left hand",
+    "right hand",
+    "feet",
+    "tongue"
+  ],
+  "channel_names": [
+    "EEG-Fz",
+    "EEG-0",
+    "EEG-1",
+    "EEG-2",
+    "EEG-3",
+    "EEG-4",
+    "EEG-5",
+    "EEG-C3",
+    "EEG-6",
+    "EEG-Cz",
+    "EEG-7",
+    "EEG-C4",
+    "EEG-8",
+    "EEG-9",
+    "EEG-10",
+    "EEG-11",
+    "EEG-12",
+    "EEG-13",
+    "EEG-14",
+    "EEG-Pz",
+    "EEG-15",
+    "EEG-16"
+  ],
+  "accuracy": 0.5057870370370371,
+  "balanced_accuracy": 0.5057870370370371
+}

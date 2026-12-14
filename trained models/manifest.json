@@ -1,0 +1,842 @@
+[
+  {
+    "model": "EEGConformer",
+    "dataset": "B_Global",
+    "seed": 42,
+    "copy": "EEGConformer/EEGConformer_B_Global_seed_42.pt",
+    "sha256": "6e771c667990b6aecf9096be1d8d5e8a6d438a58f37ae411b2b6ab1d6d748f6a",
+    "metadata": "EEGConformer/EEGConformer_B_Global_seed_42",
+    "metadata_sha256": {
+      "config.json": "4d9b6b00f08f4034523db65c6a1bc6ff2d101fa3126deed828c1fcf02ce11099",
+      "reference.json": "709c758c57dc7dc4d9b24ea437dabe8bf106d0281ffc2f3cc0ae9b356f0ababc",
+      "reference_predictions.npz": "19aa82e8f254b0d3b930bfd382032bcca690e40bf4a6a93f2745ea46836b3280",
+      "test_and_normalization.npz": "3e1fc7685cec549bdca6902223e472767f3329626e5bec9463053839bff77db8"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "B_Global",
+    "seed": 42,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_B_Global_seed_42.pt",
+    "sha256": "7743959910785a1d468e280aa5ef7ca2a26e56ca9724939361701684a3809658",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_B_Global_seed_42",
+    "metadata_sha256": {
+      "config.json": "69816f376a130c737ff22bd73c6d461d9f56baeaa083f6cba65859db0204ddbc",
+      "reference.json": "ecd7fa72c60393d8de464e47c80272980dc6b8a9640557fc3bad8fad53f7211e",
+      "reference_predictions.npz": "af5d4f770c11fc1d8037dcb9d477046d904a18ed29c2b454e6208c7e01517e4b",
+      "test_and_normalization.npz": "3e1fc7685cec549bdca6902223e472767f3329626e5bec9463053839bff77db8"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "B_Global",
+    "seed": 43,
+    "copy": "EEGConformer/EEGConformer_B_Global_seed_43.pt",
+    "sha256": "7a707317e55475f6dc2eacabc564bf2195ae01c7301b32a2a1206aaf577693ff",
+    "metadata": "EEGConformer/EEGConformer_B_Global_seed_43",
+    "metadata_sha256": {
+      "config.json": "bd058cb3b6477f8fb99a7302b01fe23368dbce33ef4e036d7c1b7a53679d68eb",
+      "reference.json": "a903d7d08d00200a3c76fc884e4e07d71a89ce0e8f59184bb8a873b481578fea",
+      "reference_predictions.npz": "cb4553ac1b742a474ee3222f0325145100a1be4c86cf6b464c0bea35a23b9a98",
+      "test_and_normalization.npz": "3e1fc7685cec549bdca6902223e472767f3329626e5bec9463053839bff77db8"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "B_Global",
+    "seed": 43,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_B_Global_seed_43.pt",
+    "sha256": "be7920049230d360cc7b08b318f522b7d67733dbd32c14462e560f08cbe406c1",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_B_Global_seed_43",
+    "metadata_sha256": {
+      "config.json": "3221ad488128e0d80687c8f17a8f587bf5cb28870a8009f1db8bdc4c5ccad540",
+      "reference.json": "702267fa12b3cbec02262afc2c9702f17fe5d0f8de53e0dc219fc9478b40df59",
+      "reference_predictions.npz": "9dfb183fce07db7afff20c910a531f0e61ab58a14dbbccfb2a3958d31938c595",
+      "test_and_normalization.npz": "3e1fc7685cec549bdca6902223e472767f3329626e5bec9463053839bff77db8"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "B_Global",
+    "seed": 44,
+    "copy": "EEGConformer/EEGConformer_B_Global_seed_44.pt",
+    "sha256": "5be2a6a138b3be6ecdcfeb2d6c5854d9ea1c14bb0ed6b49ccb6373d03ca03e1f",
+    "metadata": "EEGConformer/EEGConformer_B_Global_seed_44",
+    "metadata_sha256": {
+      "config.json": "5bef223078b7ad081505d2a09580248b654a78e3864c0e71fd4070dd517df6c9",
+      "reference.json": "a903d7d08d00200a3c76fc884e4e07d71a89ce0e8f59184bb8a873b481578fea",
+      "reference_predictions.npz": "41fe0b9ff56fe5e14fe0a1037a220c4ba28d940444a7acc962aa9860475da3a6",
+      "test_and_normalization.npz": "3e1fc7685cec549bdca6902223e472767f3329626e5bec9463053839bff77db8"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "B_Global",
+    "seed": 44,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_B_Global_seed_44.pt",
+    "sha256": "8d1b304b785ecbb1fc64aa325c8347283f5884c4690563848ddc6e09bc847dbc",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_B_Global_seed_44",
+    "metadata_sha256": {
+      "config.json": "89336e9b248c61e25af23245d600a1aecf40feec6f34ab84f087f7bddeb08ea8",
+      "reference.json": "8de26529f1fee7d397c9cbeecc25aeda57a1902bea3cba29fcbba5bca6268f3e",
+      "reference_predictions.npz": "cbfa35be50db717ac8fd66f81c49fdc7cd620f42a1c13e0968767b41bdd9b95a",
+      "test_and_normalization.npz": "3e1fc7685cec549bdca6902223e472767f3329626e5bec9463053839bff77db8"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "C_Global",
+    "seed": 42,
+    "copy": "EEGConformer/EEGConformer_C_Global_seed_42.pt",
+    "sha256": "50e9b7a5e76c389560418a968b630ff43eadeabab289b6b4a50a09ece8e463c4",
+    "metadata": "EEGConformer/EEGConformer_C_Global_seed_42",
+    "metadata_sha256": {
+      "config.json": "8b297e9a63c31697386cb47ebe7133a30d83b9ba5879183462e4a00805acb213",
+      "reference.json": "481d6f95cb257caa1f070f8304b7d91fef4dc8d9521a7d85c49fdcc26ed2174e",
+      "reference_predictions.npz": "914f952447648e69662766d3e531d3772faed5699821e515523d1033678d163d",
+      "test_and_normalization.npz": "07039e70fa3cfd77eee232b910662d348ad576ccbba07f2cd239574e42585215"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "C_Global",
+    "seed": 42,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_C_Global_seed_42.pt",
+    "sha256": "db914b8b6fc20dff2de20e2eed2f0fab2c12a10f2353f2b0abce17f438912154",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_C_Global_seed_42",
+    "metadata_sha256": {
+      "config.json": "0190c4947fac79874dd3d1cb90dab22a6b9fc3dee3c1fdc11823835710294009",
+      "reference.json": "63e35ce5fff64b2820f37bc3b5727809b0d6c4fc5f82981dd8dbbea56e935ad8",
+      "reference_predictions.npz": "9a5ff167c37c62694daf0f8ec1552cfc5349e06873236be1c96ea6bfbc4bbea5",
+      "test_and_normalization.npz": "07039e70fa3cfd77eee232b910662d348ad576ccbba07f2cd239574e42585215"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "C_Global",
+    "seed": 43,
+    "copy": "EEGConformer/EEGConformer_C_Global_seed_43.pt",
+    "sha256": "5d39b0985bc885178466fa138538fd63c5de6aa5309de2b71b8b710a237024a0",
+    "metadata": "EEGConformer/EEGConformer_C_Global_seed_43",
+    "metadata_sha256": {
+      "config.json": "173b5abbe46a891a6d35481be94a4fee01671b7edce02a762783956256e085b7",
+      "reference.json": "6c109124da95aa20ce2644ae02c937f9b866d587aaec1d203ad3c34bf1a02ca3",
+      "reference_predictions.npz": "dd97fac0d01fcb8c0da960470c890c387f4fb06b4b9b7861123326846c6d5ce0",
+      "test_and_normalization.npz": "07039e70fa3cfd77eee232b910662d348ad576ccbba07f2cd239574e42585215"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "C_Global",
+    "seed": 43,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_C_Global_seed_43.pt",
+    "sha256": "cd4a0b39ee4fcd1fe65baa5e4c9de321ad4499a2fa982a501deac8681e4c481b",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_C_Global_seed_43",
+    "metadata_sha256": {
+      "config.json": "a1ee3e02d4b08fe6be30aa573191d222b56032f983ff86a6f86af354385975d4",
+      "reference.json": "f7b64a8e6b499129ca46ea3fce852c3a95c444379fa4516a12de890bb4dad66c",
+      "reference_predictions.npz": "7ec17858142f38219357f15b88ccf8ea18ffc75b8828bf9a082be1a8f46bb612",
+      "test_and_normalization.npz": "07039e70fa3cfd77eee232b910662d348ad576ccbba07f2cd239574e42585215"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "C_Global",
+    "seed": 44,
+    "copy": "EEGConformer/EEGConformer_C_Global_seed_44.pt",
+    "sha256": "9db8b2fa09d82cdff58b6ee9c77ce8ef41b897a4d38c09442b09d454038b8cf3",
+    "metadata": "EEGConformer/EEGConformer_C_Global_seed_44",
+    "metadata_sha256": {
+      "config.json": "0ea49f4b3b54df6cef605379e01c8667a5247165d8409a0ae8abcae40b7e949e",
+      "reference.json": "087ac4dcb7e1754ad84e0bdf05f83469ab11e22ba31f1b83a34794f055ea21bf",
+      "reference_predictions.npz": "d3d5c71ba3bd009f5b91a1b14ba293819ddbb509502f5ca1a6bcdb4ad6300084",
+      "test_and_normalization.npz": "07039e70fa3cfd77eee232b910662d348ad576ccbba07f2cd239574e42585215"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "C_Global",
+    "seed": 44,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_C_Global_seed_44.pt",
+    "sha256": "bf65014ed114c8bafb42a05d0591241f01f9f46a0486d05f632292ada5c8c1d3",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_C_Global_seed_44",
+    "metadata_sha256": {
+      "config.json": "6a2009f2babebd5b4fd662ffb125b1daea7895e68b6b0e1b2fadbd39d30d649e",
+      "reference.json": "bc795c810a7ded3402484213330d488ed0c4b9cd37c5fea0da882f0d104851ea",
+      "reference_predictions.npz": "10114db681921350d465eaf8852a7a6066c0fb7f0cdc12d0e3a4b9e16aae0937",
+      "test_and_normalization.npz": "07039e70fa3cfd77eee232b910662d348ad576ccbba07f2cd239574e42585215"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "INV",
+    "seed": 42,
+    "copy": "EEGConformer/EEGConformer_INV_seed_42.pt",
+    "sha256": "7b211d6c10b51c96b48234ef2d9dec856e45acbc106a61a78152f22e5628fba7",
+    "metadata": "EEGConformer/EEGConformer_INV_seed_42",
+    "metadata_sha256": {
+      "config.json": "15b90c5c42769b6f7abbae92cd54013954f1867c9f01442f037a29c453bf946b",
+      "reference.json": "e92d0bc4d67d27937d941cbe4b72314772ead913628d5b76d3503a9d0a4352a0",
+      "reference_predictions.npz": "78bff36417447d04662d8c53e3ddc74e98ab8556002ed5d1f0582ddf5cd59366",
+      "test_and_normalization.npz": "2a1f899ef4b8cb7833959787754415a04f5931a93b768569f5816d331e1eb337"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "INV",
+    "seed": 42,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_INV_seed_42.pt",
+    "sha256": "b3068b966b7f4b044db9ddc7e8ea6055c5dffb4eba4841207710fa77766a7e07",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_INV_seed_42",
+    "metadata_sha256": {
+      "config.json": "1be0f5666c6340ab2e6008e247a4b2a288956f92d3d388db65ed76724f8775ad",
+      "reference.json": "6f50b3a011461d72407afc2403c0483a876d23e1471c0ed49881c73c89547061",
+      "reference_predictions.npz": "4496e6bd29f41f535ac1e0b40698fa977c74a50fe7ac1f979300461a9c308965",
+      "test_and_normalization.npz": "2a1f899ef4b8cb7833959787754415a04f5931a93b768569f5816d331e1eb337"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "INV",
+    "seed": 43,
+    "copy": "EEGConformer/EEGConformer_INV_seed_43.pt",
+    "sha256": "b47c582d56a9478ae1e4f59def0111cc27b69943a4ae5749d6653ac99aace11c",
+    "metadata": "EEGConformer/EEGConformer_INV_seed_43",
+    "metadata_sha256": {
+      "config.json": "0bb335e4329c13e9ad0727c6e7c6cf022dfbf63486df4208d8c5003c3aa66d0f",
+      "reference.json": "7bf48fc92cc78066891e9590b91b9cea046209ed18bdb2a1dfcfaec53237e366",
+      "reference_predictions.npz": "42c0f8304a9b618912de8e8cdfc0917b4e72fec7d69474f343a854141cb60d1f",
+      "test_and_normalization.npz": "2a1f899ef4b8cb7833959787754415a04f5931a93b768569f5816d331e1eb337"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "INV",
+    "seed": 43,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_INV_seed_43.pt",
+    "sha256": "00d2d190c123980d136688c8526c07528e68b59df012e3ad00b30334789c1a48",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_INV_seed_43",
+    "metadata_sha256": {
+      "config.json": "3ff821a3f415cd96bef8a3173be0aa6cb351069e0a7fd8d8a26f5fadd143f8ed",
+      "reference.json": "f53bdb6fc13a0c5e9cbb475a8aa3bba7236fea38da1c392ce1a40b78c9edb9e6",
+      "reference_predictions.npz": "3561ba2f028bc19669178bf559b06a60158868e38b457b9aadbf5e46187d5d05",
+      "test_and_normalization.npz": "2a1f899ef4b8cb7833959787754415a04f5931a93b768569f5816d331e1eb337"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "INV",
+    "seed": 44,
+    "copy": "EEGConformer/EEGConformer_INV_seed_44.pt",
+    "sha256": "da9a5a908f6ef408a5399d30eaccb00db1c43f64a66b6db2a89a3a4a581f59b7",
+    "metadata": "EEGConformer/EEGConformer_INV_seed_44",
+    "metadata_sha256": {
+      "config.json": "dc07d0e47b3cdf07e9359fe445794839559542ba32e9c53f9661f70cadffa059",
+      "reference.json": "8790b229000642d2f4b8586c179149810e797312364106d7c8da99fe122ed5ca",
+      "reference_predictions.npz": "43765b24836e6d89fa9012892a7d615f71cbb10dc1bd5c4d360ca8cda57617e7",
+      "test_and_normalization.npz": "2a1f899ef4b8cb7833959787754415a04f5931a93b768569f5816d331e1eb337"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "INV",
+    "seed": 44,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_INV_seed_44.pt",
+    "sha256": "0b19bbadbb512acc922be7ecaf60af4528101c3f6309e6d73100af806feae2db",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_INV_seed_44",
+    "metadata_sha256": {
+      "config.json": "a4fc63e9aace88a76ed6003376e727502eab13f4bb6d0eeee1b43ad556d5b187",
+      "reference.json": "f5e07c7c857bad97fb4b1b41d847acdd608fb7c1b3f2b574f759407466253048",
+      "reference_predictions.npz": "f50ad4837bbe5e2bbcd27de09bdd13d07d2d8027b21b432950f5d0f94b541f9d",
+      "test_and_normalization.npz": "2a1f899ef4b8cb7833959787754415a04f5931a93b768569f5816d331e1eb337"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "BCI",
+    "seed": 42,
+    "copy": "EEGConformer/EEGConformer_BCI_seed_42.pt",
+    "sha256": "2cbbdf44a361068679d6fd276ac18babf43ea66f9b46d4f0f8a6323e4cc73c08",
+    "metadata": "EEGConformer/EEGConformer_BCI_seed_42",
+    "metadata_sha256": {
+      "config.json": "35959d8ddec8f045e4f4744aa5ef0f43f7f8ad856e3835896a4753e9412904b8",
+      "reference.json": "603ab69523ca1968ffc8fc79844e2c40ac5dd77f9727c353aa79541d36198470",
+      "reference_predictions.npz": "7b98057c7392ab9e26b7f52db35410d66ef5c47b393a6a0168b40835e03e0508",
+      "test_and_normalization.npz": "f22afd92d4f06200a218c4d36a71b80f97dc0db0657d7dae5cd14614fe121b99"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "BCI",
+    "seed": 42,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_BCI_seed_42.pt",
+    "sha256": "26efda5c9ca7edee432e4f8b1b9c0ae3aea9c5a3e2924e6448f68701f1d08403",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_BCI_seed_42",
+    "metadata_sha256": {
+      "config.json": "0b504f2140a5bce7bbc74473313d3aac03c2e192880b4eca98658e9836e42a11",
+      "reference.json": "f99cfbb889261d0ab5a743359d56491260662236e0315a557ebc90be15346c78",
+      "reference_predictions.npz": "43be8f282bb5feba9097879cb5cb5b144e6432c20f18402ccc6fff317a08fc7b",
+      "test_and_normalization.npz": "f22afd92d4f06200a218c4d36a71b80f97dc0db0657d7dae5cd14614fe121b99"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "BCI",
+    "seed": 43,
+    "copy": "EEGConformer/EEGConformer_BCI_seed_43.pt",
+    "sha256": "7262603f526d8d60b7b53d20d015b59375453db0eb7348f02ea862c986bb7eae",
+    "metadata": "EEGConformer/EEGConformer_BCI_seed_43",
+    "metadata_sha256": {
+      "config.json": "645205b0f23525793228c0fc007f138db86856cc6039710dd5daae26c238f701",
+      "reference.json": "0c970e4f4cdd709a11b928f8615549ddae2e1818116b715780ae988ba449dcd6",
+      "reference_predictions.npz": "83c464f96a5d80846cd22064af24ed1fee3e0f6e34f76ac97af521f7cc9a901f",
+      "test_and_normalization.npz": "f22afd92d4f06200a218c4d36a71b80f97dc0db0657d7dae5cd14614fe121b99"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "BCI",
+    "seed": 43,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_BCI_seed_43.pt",
+    "sha256": "b09b104a285fb4565f7747d2ea6a5b7bbffddaf77fe8d0489683e5e1d9bb57ed",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_BCI_seed_43",
+    "metadata_sha256": {
+      "config.json": "07a90d038d22e92b11ae76064836fc9600ac40a172cd1e0f88b0b25425118e31",
+      "reference.json": "ff53d723cf92e452e6db1efe8f85e86cffbb8deaba510947568c39d2ce49c080",
+      "reference_predictions.npz": "1812e7559b4400513c6e2f2d71014e142677d67c2e3dae649dce84576cb3edae",
+      "test_and_normalization.npz": "f22afd92d4f06200a218c4d36a71b80f97dc0db0657d7dae5cd14614fe121b99"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "BCI",
+    "seed": 44,
+    "copy": "EEGConformer/EEGConformer_BCI_seed_44.pt",
+    "sha256": "e21d970ca3e110330d704141b9b2d92860d6b00bf173cb94931cc95d958932bb",
+    "metadata": "EEGConformer/EEGConformer_BCI_seed_44",
+    "metadata_sha256": {
+      "config.json": "e1b89a28a5a341fe55ec678f8d18660e3829aaa31f11c3f33613ca0da91ee9f1",
+      "reference.json": "8be05d5b1be1a57f4994114bf147b97265aa88afdf8a9de4c70c97244eb57c89",
+      "reference_predictions.npz": "171035f1ea997f8bb575fa04fe04ee09f84f2ff777ede2b1ac0f9f42731a5d0a",
+      "test_and_normalization.npz": "f22afd92d4f06200a218c4d36a71b80f97dc0db0657d7dae5cd14614fe121b99"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "BCI",
+    "seed": 44,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_BCI_seed_44.pt",
+    "sha256": "48e66d4c98fe1ae7de358128dc45327b7badcd7b336e35e8ca7c313e81080429",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_BCI_seed_44",
+    "metadata_sha256": {
+      "config.json": "fd0df18f2dce9786134bda73d645d09ffcfff5746b28007532a8a8e4f1353a6f",
+      "reference.json": "e9217373f056f0d6f30c3eac5e7444c532b561038637b95ee2224dd54b1fcbea",
+      "reference_predictions.npz": "e4a02c215640057f30fd6896bedd79faa7f291347d0baba023a5457d8e50bd34",
+      "test_and_normalization.npz": "f22afd92d4f06200a218c4d36a71b80f97dc0db0657d7dae5cd14614fe121b99"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "BCI",
+    "seed": 42,
+    "copy": "CTNet/CTNet_BCI_seed_42.pt",
+    "sha256": "a133ff127390d09f0e9fe9c99469ba8b698e8279da13dd5664cbd1b88845f828",
+    "metadata": "CTNet/CTNet_BCI_seed_42",
+    "metadata_sha256": {
+      "config.json": "018c02d590023e28d5c9a38a136f3915c992b0b07f47119499a0796077ec5574",
+      "reference.json": "4d2f2f9ad377c39dc1d062999516f83e41566429bfba04584708520b1a25df15",
+      "reference_predictions.npz": "861e829366974b04935d7bea2164029a626672dad436801971ea158dfc4747bb",
+      "test_and_normalization.npz": "f22afd92d4f06200a218c4d36a71b80f97dc0db0657d7dae5cd14614fe121b99"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "BCI",
+    "seed": 43,
+    "copy": "CTNet/CTNet_BCI_seed_43.pt",
+    "sha256": "db77dc20812327cc6cbbc19df4d0aa604711df2474320bd2b3af84421cdef51b",
+    "metadata": "CTNet/CTNet_BCI_seed_43",
+    "metadata_sha256": {
+      "config.json": "96a2d5386fe79c26206d6090920df13eb3aeb627f7dee01f0a616f91c5e4a3ce",
+      "reference.json": "928ffa2140dcfb6d2beb282df1486a645fd2c9bdf7f78f9f9cb2a2f366814024",
+      "reference_predictions.npz": "22d2ad2838756620ae14dee9d7f83df63360f786bc87e70bb865908101e802b0",
+      "test_and_normalization.npz": "f22afd92d4f06200a218c4d36a71b80f97dc0db0657d7dae5cd14614fe121b99"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "BCI",
+    "seed": 44,
+    "copy": "CTNet/CTNet_BCI_seed_44.pt",
+    "sha256": "5e240ed892e350ebfedd12550c34b2e01f61ed7d36bceec82b63a96706eaa805",
+    "metadata": "CTNet/CTNet_BCI_seed_44",
+    "metadata_sha256": {
+      "config.json": "a8d8ff305884beb20dd7f9fb9da9e63bc5080ccae5d48ba13364db39eb6adb8d",
+      "reference.json": "c0442e669d8ab869db08de159ca3a485f42dac7a1b5d9046609e68cafe5ec330",
+      "reference_predictions.npz": "5a90163539dda5c9959565ba3577e4b09c1e539ab41c639c0671df46771d875a",
+      "test_and_normalization.npz": "f22afd92d4f06200a218c4d36a71b80f97dc0db0657d7dae5cd14614fe121b99"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "B_Global",
+    "seed": 42,
+    "copy": "CTNet/CTNet_B_Global_seed_42.pt",
+    "sha256": "2e135871a75c207b2a81c3303019c3c31b2249ce94ae4cbcd212a9768ca492c4",
+    "metadata": "CTNet/CTNet_B_Global_seed_42",
+    "metadata_sha256": {
+      "config.json": "608d1fbaeee6ee12814696e270af3ff2d2dd2c8570952f16216d4aabeb220a77",
+      "reference.json": "b965a17fcd4c1d9ca638f639f33c72c4f70004bc7cc99aaffa2424e61321a22a",
+      "reference_predictions.npz": "8b62e65370548eee6538f505a254e3c9113c8b1d279e3b488de8b358e1d99f32",
+      "test_and_normalization.npz": "3e1fc7685cec549bdca6902223e472767f3329626e5bec9463053839bff77db8"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "B_Global",
+    "seed": 43,
+    "copy": "CTNet/CTNet_B_Global_seed_43.pt",
+    "sha256": "aaa49bec67a789424264c199bb02a90eaeaf4ec0b56635ccac23034a5bae131a",
+    "metadata": "CTNet/CTNet_B_Global_seed_43",
+    "metadata_sha256": {
+      "config.json": "84da7fb14bbae40d6e8deb51416f6361b4cd525894fd63f273c9ca238f0d885a",
+      "reference.json": "19de842f29046bd354e0d19b5a5a76ee9ac704f5439a19cf712dbea127991918",
+      "reference_predictions.npz": "d3b0fb432c9387cb0cc6c19a246fdea6805b99f3aa3c75f73dfa3c1236a2400f",
+      "test_and_normalization.npz": "3e1fc7685cec549bdca6902223e472767f3329626e5bec9463053839bff77db8"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "B_Global",
+    "seed": 44,
+    "copy": "CTNet/CTNet_B_Global_seed_44.pt",
+    "sha256": "0ef218b45bbac3b1a8a7e80236447860c44123517bacc43002893145786d80fb",
+    "metadata": "CTNet/CTNet_B_Global_seed_44",
+    "metadata_sha256": {
+      "config.json": "ba2116678ad28bbe68860d9a028ae4ebe79af37838f5e476639283e910b076c1",
+      "reference.json": "b965a17fcd4c1d9ca638f639f33c72c4f70004bc7cc99aaffa2424e61321a22a",
+      "reference_predictions.npz": "4f039352d83c6d7c8cd73eb1840b23157af279b94f659edd48e0a7db0f0b753e",
+      "test_and_normalization.npz": "3e1fc7685cec549bdca6902223e472767f3329626e5bec9463053839bff77db8"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "C_Global",
+    "seed": 42,
+    "copy": "CTNet/CTNet_C_Global_seed_42.pt",
+    "sha256": "78f659f30c785751964bc306df98a73ebaa3f0bf9b86166e7ae9d1a779869c5e",
+    "metadata": "CTNet/CTNet_C_Global_seed_42",
+    "metadata_sha256": {
+      "config.json": "892fbf20682ea62143968f8906b0edee7f85478472d4ffe5347df421d570cab2",
+      "reference.json": "3070147b8d93355774f0bc938af6ef60ebcd98160a51499d011bd0a396747745",
+      "reference_predictions.npz": "aa3f47f243bb8f58521354a8a15fb5b9ca6613c506f53ca99347ef4a3e0f73dc",
+      "test_and_normalization.npz": "07039e70fa3cfd77eee232b910662d348ad576ccbba07f2cd239574e42585215"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "C_Global",
+    "seed": 43,
+    "copy": "CTNet/CTNet_C_Global_seed_43.pt",
+    "sha256": "b4d21ad69de482560138b2b3e8f0d17c92f0fe4a8fbc8dcf0c805af9bc9eca14",
+    "metadata": "CTNet/CTNet_C_Global_seed_43",
+    "metadata_sha256": {
+      "config.json": "93d5178b418cd59252790c539c08ea66d59c542a09be5bd88ca558335a4cf6bd",
+      "reference.json": "f5ce956345f058ae510ec6c6f4c13447df9b0c796e439949c20ae303cc168694",
+      "reference_predictions.npz": "cf36f3c933f4b6da077c2bd704c732995adc2ee7fc38b8a908f868c27d014a60",
+      "test_and_normalization.npz": "07039e70fa3cfd77eee232b910662d348ad576ccbba07f2cd239574e42585215"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "C_Global",
+    "seed": 44,
+    "copy": "CTNet/CTNet_C_Global_seed_44.pt",
+    "sha256": "a47e3a57bae8b6d20b5cbf75a29cfd56716559baeeac8c7abef0cd72e9568edb",
+    "metadata": "CTNet/CTNet_C_Global_seed_44",
+    "metadata_sha256": {
+      "config.json": "47fd18ef8698e6f8bd95ba92f960b6885bbca9d568687f50c2d37433fbe2fd91",
+      "reference.json": "f3f94ae0e83c2ce87b01ea67dc5fa295301dc5f2d1cf454145e200f3ce04ea6c",
+      "reference_predictions.npz": "5f282247c118b02ec34ee4a3ed1a4db8bd548fe60346cbb65b8d16f2444d58cb",
+      "test_and_normalization.npz": "07039e70fa3cfd77eee232b910662d348ad576ccbba07f2cd239574e42585215"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "INV",
+    "seed": 42,
+    "copy": "CTNet/CTNet_INV_seed_42.pt",
+    "sha256": "bd94c1314acbf4c9d3dcfd47fe4c19cd9d9d2f819ca6faeb13cf69e8b02bd060",
+    "metadata": "CTNet/CTNet_INV_seed_42",
+    "metadata_sha256": {
+      "config.json": "7a1f019dd76f464976e33700806a82bfe7e76c71308f38527227f8122b68b78e",
+      "reference.json": "ff6bee1bc1e2edd63c9b904c2ee72f2cec46ae4566c3420e72f97557dec9ebfb",
+      "reference_predictions.npz": "8fc50ee849fa6596cce58ba4c10af397fa44e524611d64986f01b5d677aa7b34",
+      "test_and_normalization.npz": "2a1f899ef4b8cb7833959787754415a04f5931a93b768569f5816d331e1eb337"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "INV",
+    "seed": 43,
+    "copy": "CTNet/CTNet_INV_seed_43.pt",
+    "sha256": "1df10c8f261f8271e7b1d704ab51a4545b8c754f81d1495b40b97ac91c8f2dd8",
+    "metadata": "CTNet/CTNet_INV_seed_43",
+    "metadata_sha256": {
+      "config.json": "4c5ab652355df8535bc425800d67c2c712e3576ec045debd71c1a56234d5dc67",
+      "reference.json": "fc3df093fcd348b0cfeb69f98203219cc2e0846201b7cbf574ec66947102fc96",
+      "reference_predictions.npz": "4dc3a5f40db0dffd7f0c5fa43f78a83e1cb283327ecea8a6c0c874454f29b46d",
+      "test_and_normalization.npz": "2a1f899ef4b8cb7833959787754415a04f5931a93b768569f5816d331e1eb337"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "INV",
+    "seed": 44,
+    "copy": "CTNet/CTNet_INV_seed_44.pt",
+    "sha256": "6458b302adefed1c132f67c817928abe222f910ed8db9e8c41b632b74b050895",
+    "metadata": "CTNet/CTNet_INV_seed_44",
+    "metadata_sha256": {
+      "config.json": "5d8f3a2d8de380392cface0bc0448fae05e76c2c52b72ec967e4aa358cdaa09c",
+      "reference.json": "a1aa1d5b267dc413c3338077a2482cdd65a0bdf830d736f1a0a24bb583f3c16a",
+      "reference_predictions.npz": "7bdf26222ff38689c04a7d22244b111c19ea5b68c2e6f8b58e8b8fa34c1abd61",
+      "test_and_normalization.npz": "2a1f899ef4b8cb7833959787754415a04f5931a93b768569f5816d331e1eb337"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "PhysioNet",
+    "seed": 42,
+    "copy": "EEGConformer/EEGConformer_PhysioNet_seed_42.pt",
+    "sha256": "1b41bd5e84dd0529a5b752bd8c97ff772a3745f0b35b00a159b9542037c8064f",
+    "metadata": "EEGConformer/EEGConformer_PhysioNet_seed_42",
+    "metadata_sha256": {
+      "config.json": "a6ad96d84bcac961a573ea6bcc7b647fe28d3f05dc38245c2c3716d5b608c3a8",
+      "reference.json": "444856bffda26ce7e76116e8da99940026711d8dcf655a6f80cab12e7cbfcad7",
+      "reference_predictions.npz": "5430cef663783cd79cd1812ca1dfdc1459cf909cdc945157748490e392caf88f",
+      "test_and_normalization.npz": "f5809beec72543ca57d3cea77d53aec6ac5ed5ed9dc0604dcb776ee0483f89be"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "PhysioNet",
+    "seed": 43,
+    "copy": "EEGConformer/EEGConformer_PhysioNet_seed_43.pt",
+    "sha256": "2c66d8cad9ed2e02748642c7cb16a34def0ae25251d10dcdd06059850280fc37",
+    "metadata": "EEGConformer/EEGConformer_PhysioNet_seed_43",
+    "metadata_sha256": {
+      "config.json": "a27e17c492b9d0637295ab3a052522bcaa531aedf95ab2b78dcac163d8cecfc2",
+      "reference.json": "dec64adb5cec4428d60f75e1201d204d27b4ec71fbdf7f14bca1871d01eef9f8",
+      "reference_predictions.npz": "f6544a8eea254ca445e2ff31dd66aaaa46efa324862de8033273c23dd6f89405",
+      "test_and_normalization.npz": "f5809beec72543ca57d3cea77d53aec6ac5ed5ed9dc0604dcb776ee0483f89be"
+    }
+  },
+  {
+    "model": "EEGConformer",
+    "dataset": "PhysioNet",
+    "seed": 44,
+    "copy": "EEGConformer/EEGConformer_PhysioNet_seed_44.pt",
+    "sha256": "28bebf2c446678fd668369ce771c7d0541d4a624c8ea5200164df3d25c8d5c93",
+    "metadata": "EEGConformer/EEGConformer_PhysioNet_seed_44",
+    "metadata_sha256": {
+      "config.json": "80ca6f1bc68b31b61d84257efbf941c58902329a9141bb4de1bf96881ef55e4c",
+      "reference.json": "b77901498327e2d9ca26c902abc8c89c54e126d1e61114523c021206171a81c1",
+      "reference_predictions.npz": "feb764c5bd48334e927446c79058b1dba518ab89c8a59023107a9796bdbb2793",
+      "test_and_normalization.npz": "f5809beec72543ca57d3cea77d53aec6ac5ed5ed9dc0604dcb776ee0483f89be"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "PhysioNet",
+    "seed": 42,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_PhysioNet_seed_42.pt",
+    "sha256": "eacadea965cb47968f874358a348fa74870337558d545a41f8cd95b78e569640",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_PhysioNet_seed_42",
+    "metadata_sha256": {
+      "config.json": "f20c30c4c106f5dbe7c605b2558cb792ed3407ae3cb30f7cb70a95c0f33051c6",
+      "reference.json": "a725eb5dc89d54f1950a052406ee34f9d6dd95de89d3f5904bc6dea5a4b15d3b",
+      "reference_predictions.npz": "73943c28ba41d6122035be553fdb7302fb6948ec3917951d7d426a8441ee040c",
+      "test_and_normalization.npz": "f5809beec72543ca57d3cea77d53aec6ac5ed5ed9dc0604dcb776ee0483f89be"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "PhysioNet",
+    "seed": 43,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_PhysioNet_seed_43.pt",
+    "sha256": "da6111754bf72a6675c11462fe1d2bd1f0f61d75f7f8341ff12b3a469645b0e7",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_PhysioNet_seed_43",
+    "metadata_sha256": {
+      "config.json": "8ea3bd48a37eefa05c111b9c47735f9cd1b8eb0fccc30c571b2bf5e5d21e84b1",
+      "reference.json": "1943713af11fa36305dd96c5f64046f0c3d869a67c96b2dcf0c302f09ff069f1",
+      "reference_predictions.npz": "98b4f6be089bb150620855c2eba0d7cb1797714c8f75e8d54c488038b4317d3f",
+      "test_and_normalization.npz": "f5809beec72543ca57d3cea77d53aec6ac5ed5ed9dc0604dcb776ee0483f89be"
+    }
+  },
+  {
+    "model": "ShallowFBCSPNet",
+    "dataset": "PhysioNet",
+    "seed": 44,
+    "copy": "ShallowFBCSPNet/ShallowFBCSPNet_PhysioNet_seed_44.pt",
+    "sha256": "5ec6c3352b9c6e419e404df2736ad4ee52486bb02b51f5cccf53c79d9837e13b",
+    "metadata": "ShallowFBCSPNet/ShallowFBCSPNet_PhysioNet_seed_44",
+    "metadata_sha256": {
+      "config.json": "709609fe75db22674bdc6a99a5e014b2cf86045a5100b335012bd2ae5568c3ee",
+      "reference.json": "4966698c7c5250e0aec1badbeeee2d6140f05664ed7c39d6441dccb889cc6ccf",
+      "reference_predictions.npz": "ab8e980c7a58fa9c9495ab47daab5bc1c6ec40c20b7c3d13efc91f21c9d603c0",
+      "test_and_normalization.npz": "f5809beec72543ca57d3cea77d53aec6ac5ed5ed9dc0604dcb776ee0483f89be"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "PhysioNet",
+    "seed": 42,
+    "copy": "CTNet/CTNet_PhysioNet_seed_42.pt",
+    "sha256": "8b8710f38aaf88e60db2a6b0ef49f4ef727a3eb948cbd502f1bc78af2696cda0",
+    "metadata": "CTNet/CTNet_PhysioNet_seed_42",
+    "metadata_sha256": {
+      "config.json": "5de54bf46464a73dfaee3c98c099e9b3a1c68e1d824b1c6f7e1f079f3727119a",
+      "reference.json": "e897fab5fe07bb8583f7b65ef38bf7d756a15e64c02e9f4be53d727930116d13",
+      "reference_predictions.npz": "acb9ed5f38da64d1b85f996e8cf1484d4708abd5c65b6e81ca42a6d0133e31bb",
+      "test_and_normalization.npz": "f5809beec72543ca57d3cea77d53aec6ac5ed5ed9dc0604dcb776ee0483f89be"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "PhysioNet",
+    "seed": 43,
+    "copy": "CTNet/CTNet_PhysioNet_seed_43.pt",
+    "sha256": "209b18b6b4a003ec38168b088c1f8d0d7b2ddcf0fe05501db916efc37a8aefdb",
+    "metadata": "CTNet/CTNet_PhysioNet_seed_43",
+    "metadata_sha256": {
+      "config.json": "8ae0619f176410b46111f052450ee0436e53d2cdfae3333c5f8db25c414ad8df",
+      "reference.json": "28114d962ade953c2a79fbf560b3c5070941e09d71e51ab95cce601e38953b80",
+      "reference_predictions.npz": "7d40c4e8d2dd7bb7d80a600b47b784ce6217b53673d2fec9ee71ef1d9b7a4d04",
+      "test_and_normalization.npz": "f5809beec72543ca57d3cea77d53aec6ac5ed5ed9dc0604dcb776ee0483f89be"
+    }
+  },
+  {
+    "model": "CTNet",
+    "dataset": "PhysioNet",
+    "seed": 44,
+    "copy": "CTNet/CTNet_PhysioNet_seed_44.pt",
+    "sha256": "9d2ccd3130a7d077e4b5a81ddcdc960e906d91f0d56aa5a92fcc685e81d7ead6",
+    "metadata": "CTNet/CTNet_PhysioNet_seed_44",
+    "metadata_sha256": {
+      "config.json": "1acad594ce82b1b81da5e085e4797f8049d52c95fa6efc29948818352656e421",
+      "reference.json": "025aa05087bb359db219e1be0c7496c45a5e246283000b34609ef53d7ff76c1b",
+      "reference_predictions.npz": "2f7ee8d86bf57f149e97c236bcde2b1c2c3f16f30aef80432a365cdafe5a6955",
+      "test_and_normalization.npz": "f5809beec72543ca57d3cea77d53aec6ac5ed5ed9dc0604dcb776ee0483f89be"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "B_Global",
+    "seed": 42,
+    "copy": "Proposed_Transformer/Proposed_Transformer_B_Global_seed_42.pt",
+    "sha256": "e6f634dba3573e0bb70625456ab8b9e67f54dcfe1901fd07f1f3909444cfe58c",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_B_Global_seed_42",
+    "metadata_sha256": {
+      "config.json": "41e68759a88963c6ab50eab1cd9e86c5718daee56890856b797cfbf3018068e0",
+      "reference.json": "86dceafc026b53b96a1794683956e161f79036bbca1ed97a6fd42fcab9985437",
+      "reference_predictions.npz": "b9c4b32106500e406bc79bb1030ec1cdf08f41249be7edefc44de1211b1bfa4a",
+      "test_and_normalization.npz": "3e1fc7685cec549bdca6902223e472767f3329626e5bec9463053839bff77db8"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "B_Global",
+    "seed": 43,
+    "copy": "Proposed_Transformer/Proposed_Transformer_B_Global_seed_43.pt",
+    "sha256": "ebd8da8c48d6b6eb510a3cf34afb6118f579ee116eeb53f38e00073ef08d64e4",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_B_Global_seed_43",
+    "metadata_sha256": {
+      "config.json": "fc554cf17fd3ae8d5aa921a9c3ab12bc4cfab0a4a2b541c2de9637a98d68b6ef",
+      "reference.json": "1db5c6e0c840116f5e5d2f2acdd6d528806cfaa33954a177fc433c0f0c6aca14",
+      "reference_predictions.npz": "f34952f796953744270dc2833d50830bdc2f35e4be737ff76213a4041c2ca747",
+      "test_and_normalization.npz": "3e1fc7685cec549bdca6902223e472767f3329626e5bec9463053839bff77db8"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "B_Global",
+    "seed": 44,
+    "copy": "Proposed_Transformer/Proposed_Transformer_B_Global_seed_44.pt",
+    "sha256": "8af35961127b7ed29bf31f77adb21b013201cbeeecbe27135d613d9012358c49",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_B_Global_seed_44",
+    "metadata_sha256": {
+      "config.json": "856417803855ddacd357d4449c37043109c865549ff3a36205ad49aa84decf9b",
+      "reference.json": "1d1f130bf3364ee9a30e514ded83c57bc3382b173d45b7110ecaf92dd0399969",
+      "reference_predictions.npz": "5bdaa2bf44fae7cbc2f589ac364e5b98034abfe6f2b2957294ac1cbd16fa5f93",
+      "test_and_normalization.npz": "3e1fc7685cec549bdca6902223e472767f3329626e5bec9463053839bff77db8"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "C_Global",
+    "seed": 42,
+    "copy": "Proposed_Transformer/Proposed_Transformer_C_Global_seed_42.pt",
+    "sha256": "f785e08d88c415b1ad630fe8fad27df2ac90bdb44c5b5b3058ed91fd0b8c7aef",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_C_Global_seed_42",
+    "metadata_sha256": {
+      "config.json": "92945bc889476273ed93e637a8d7828455a6848d20426aa144e22da726218158",
+      "reference.json": "ddd2f1e45d45f1f8264fc157f2a799fa739cb1d2640be789a901517baaee9766",
+      "reference_predictions.npz": "0f7195b7ce0edbf6c4d1e09215d6825abff10c7b443dadd55d4eb2204371eb96",
+      "test_and_normalization.npz": "07039e70fa3cfd77eee232b910662d348ad576ccbba07f2cd239574e42585215"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "C_Global",
+    "seed": 43,
+    "copy": "Proposed_Transformer/Proposed_Transformer_C_Global_seed_43.pt",
+    "sha256": "0858930739b49ac987472419d4d523d6a2a834bd60f94efacad794705c29e582",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_C_Global_seed_43",
+    "metadata_sha256": {
+      "config.json": "d41dade5a677773f996cc27812fd4e1d89381b9e5b9ca4c88446f57bdab212a3",
+      "reference.json": "bc404becb59972894026a8938c23e2080410b54a5fe816952b185c3567909ab0",
+      "reference_predictions.npz": "f8d329e2de4e567e821faff9521d84ca6b1cc58b291fb3b3d30295b02beda6bb",
+      "test_and_normalization.npz": "07039e70fa3cfd77eee232b910662d348ad576ccbba07f2cd239574e42585215"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "C_Global",
+    "seed": 44,
+    "copy": "Proposed_Transformer/Proposed_Transformer_C_Global_seed_44.pt",
+    "sha256": "041d13030aab60ef116fb57e80ee653d28972ebf5f8f7c74424d5254132e52af",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_C_Global_seed_44",
+    "metadata_sha256": {
+      "config.json": "db13fd128f290328b3eb0150735909392b41b9fff73a5ae205d8b86acf748f8f",
+      "reference.json": "7d3d6c225203d3f6808ade54c86370d5ab806c54867626166bdbd9cff8f69a09",
+      "reference_predictions.npz": "5ee3f1c44624ad531a162027fac1ce53f9deb60b6cefe7cb6377c313bd8e88b8",
+      "test_and_normalization.npz": "07039e70fa3cfd77eee232b910662d348ad576ccbba07f2cd239574e42585215"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "INV",
+    "seed": 42,
+    "copy": "Proposed_Transformer/Proposed_Transformer_INV_seed_42.pt",
+    "sha256": "058bd6dc1da9a2c855ce5db23b8d5d2e195bd85750449ac0dabeff0e2281d6f1",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_INV_seed_42",
+    "metadata_sha256": {
+      "config.json": "f22ee88f1dc55e4f1a1cb1d6aacafd1eea2827312250a8e2ed94fb48ebaeadfc",
+      "reference.json": "11c70f82e5df7c81741fae583461f52822342fdf533d4e15f2dbdf40136d8ed6",
+      "reference_predictions.npz": "056c031ac7701b75c003c7f0014ecf9ce217c97a5a357547d002b2cfc6051304",
+      "test_and_normalization.npz": "2a1f899ef4b8cb7833959787754415a04f5931a93b768569f5816d331e1eb337"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "INV",
+    "seed": 43,
+    "copy": "Proposed_Transformer/Proposed_Transformer_INV_seed_43.pt",
+    "sha256": "9cc13e449f07c5eae7f2757fba70b9f7f2bfa8e594854c833eaf5caa9571d9a3",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_INV_seed_43",
+    "metadata_sha256": {
+      "config.json": "a9f2df5710bcfc5394179148c65a5a151bea612a6d55d67b8994bf6d00b25f1f",
+      "reference.json": "8109cfa989a0fee12a35cd55a5b3cac0d781b35e710b6cbfcb04101efb42c93d",
+      "reference_predictions.npz": "d72060cafa298915642dc283a2c30af06401bad30e3bb5637c04cd61ebe41b37",
+      "test_and_normalization.npz": "2a1f899ef4b8cb7833959787754415a04f5931a93b768569f5816d331e1eb337"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "INV",
+    "seed": 44,
+    "copy": "Proposed_Transformer/Proposed_Transformer_INV_seed_44.pt",
+    "sha256": "c831773ae6c3d9a14c019f4c3e490e862addd0c22c209b30b6a8875fa65299df",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_INV_seed_44",
+    "metadata_sha256": {
+      "config.json": "2797f9972688ce93f481a0bb57c389a1771c2acf49c78d4c32b8e8230f3751ad",
+      "reference.json": "dc6f8201557cb8f9b0b2c6e5d2d658b8fdeb23ff892f3e302b6ad41618b449f2",
+      "reference_predictions.npz": "8e3646a297c9bc73f1f930c6a18c08830b7cea06eb8082577159581f958e4dfc",
+      "test_and_normalization.npz": "2a1f899ef4b8cb7833959787754415a04f5931a93b768569f5816d331e1eb337"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "BCI",
+    "seed": 42,
+    "copy": "Proposed_Transformer/Proposed_Transformer_BCI_seed_42.pt",
+    "sha256": "2c62cb35a8bfc44d324f33dd807a69f3103affb6044b4d1b1f423011a2c6eee6",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_BCI_seed_42",
+    "metadata_sha256": {
+      "config.json": "109a6a57d700aca50a1670142e6be3cf22ffdda47ab78f29a76e7cd8a88f9cc7",
+      "reference.json": "224538b33125c6975b146851ad9b54fc64d46e4d44f0475b3e729dc5c9ab5433",
+      "reference_predictions.npz": "5fb2491b63e9d70ef0d129aefa663b088473206202ded09533284f67bb443425",
+      "test_and_normalization.npz": "f22afd92d4f06200a218c4d36a71b80f97dc0db0657d7dae5cd14614fe121b99"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "BCI",
+    "seed": 43,
+    "copy": "Proposed_Transformer/Proposed_Transformer_BCI_seed_43.pt",
+    "sha256": "ac43d6f444cb7ad031aaca0184113f3e20925f5771a32212ab27add7bfa7d0e0",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_BCI_seed_43",
+    "metadata_sha256": {
+      "config.json": "67cacb4ab4e8b95788ec47e6ecc7eefdba273dd215dbfb6a5429b4e6b6e1c030",
+      "reference.json": "b2da099a58d925537cbbdc145bc4312d8ad6380a80014b6de606ef80e34373c8",
+      "reference_predictions.npz": "f16aa22a079555decb4fc089cbd4bec552764ae93816305c0acf595b19ab7f53",
+      "test_and_normalization.npz": "f22afd92d4f06200a218c4d36a71b80f97dc0db0657d7dae5cd14614fe121b99"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "BCI",
+    "seed": 44,
+    "copy": "Proposed_Transformer/Proposed_Transformer_BCI_seed_44.pt",
+    "sha256": "45ed940578913f70b7b1486399cd23d7fba54fffc1de79bc00f220aaba34185a",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_BCI_seed_44",
+    "metadata_sha256": {
+      "config.json": "32ca8469bef02f5d9c4cf6fdf17187f473147d197710595639829d5663ab0e13",
+      "reference.json": "36944a59a26bdf195aed95d0192c59b6c56c3274346f842f24e5242433168757",
+      "reference_predictions.npz": "35433e314529219b11fd489c2954a240393864d8d48559f16bc1fd700543ce6e",
+      "test_and_normalization.npz": "f22afd92d4f06200a218c4d36a71b80f97dc0db0657d7dae5cd14614fe121b99"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "PhysioNet",
+    "seed": 42,
+    "copy": "Proposed_Transformer/Proposed_Transformer_PhysioNet_seed_42.pt",
+    "sha256": "c629eda469a3805d80520d1b2aaa52d7b92f4d1595368f47486548cdd3f3427f",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_PhysioNet_seed_42",
+    "metadata_sha256": {
+      "config.json": "50d02ae252765c648303c08519401540ba3c5f27a0add3605afdec9dcb20da3a",
+      "reference.json": "5e058bd3ba64f7bad73a9c267e6f41bf0218741ef90f4af36ba09e9cb6ed48de",
+      "reference_predictions.npz": "3ce6ac1ae202bc1b4aa741fcf723ad0a9375dc1bbc6f362857a0555b8bb4614b",
+      "test_and_normalization.npz": "f5809beec72543ca57d3cea77d53aec6ac5ed5ed9dc0604dcb776ee0483f89be"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "PhysioNet",
+    "seed": 43,
+    "copy": "Proposed_Transformer/Proposed_Transformer_PhysioNet_seed_43.pt",
+    "sha256": "99234c42aaaa891f83765c2cbc56d1d945d35dc8e70e6fac2dd1f00cb14a0f0c",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_PhysioNet_seed_43",
+    "metadata_sha256": {
+      "config.json": "f307a727a761fb7537b4e6e55bf3081e7dd0d0be99fcb9b791c29f05ebe91d21",
+      "reference.json": "9d5af7ada7b2934eab748215c33d8133f80b91a4348da5e48dbb01d9179d3700",
+      "reference_predictions.npz": "a8f936b7aa472bdeff0fe7a26a5e9d105cf5c873565dd38145867be6ca2b398b",
+      "test_and_normalization.npz": "f5809beec72543ca57d3cea77d53aec6ac5ed5ed9dc0604dcb776ee0483f89be"
+    }
+  },
+  {
+    "model": "Proposed_Transformer",
+    "dataset": "PhysioNet",
+    "seed": 44,
+    "copy": "Proposed_Transformer/Proposed_Transformer_PhysioNet_seed_44.pt",
+    "sha256": "9d996488fbca6fdfb97fe8916211d52f13244a55d14f09439e3347ac72beaea9",
+    "metadata": "Proposed_Transformer/Proposed_Transformer_PhysioNet_seed_44",
+    "metadata_sha256": {
+      "config.json": "328927dac30ece140bd04adb3fdab8a33bdb664d019653b66f298d243930dfaa",
+      "reference.json": "a8ff7f28dfc9cd29c22f1560c90da22e33b4ad825fc795c2a7461e793e6fe802",
+      "reference_predictions.npz": "d36cbd7d5f3869c78511bbb1543c601cfede4e8e9c695c7c35889b5b58710707",
+      "test_and_normalization.npz": "f5809beec72543ca57d3cea77d53aec6ac5ed5ed9dc0604dcb776ee0483f89be"
+    }
+  }
+]

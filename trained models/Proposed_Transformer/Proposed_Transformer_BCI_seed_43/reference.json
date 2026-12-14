@@ -1,0 +1,56 @@
+{
+  "model": {
+    "input_channels": 22,
+    "seq_len": 1001,
+    "num_classes": 4,
+    "d_model": 128,
+    "nhead": 4,
+    "num_encoder_layers": 3,
+    "embedding_type": "sinusoidal",
+    "conv_block_type": "multi",
+    "dropout": 0.1,
+    "dim_feedforward": 128,
+    "sampling_rate": 250.0,
+    "kernel_sampling_rate": 250.0,
+    "kernel_sizes": [
+      11,
+      15,
+      21,
+      25,
+      31,
+      39
+    ]
+  },
+  "class_names": [
+    "left hand",
+    "right hand",
+    "feet",
+    "tongue"
+  ],
+  "channel_names": [
+    "EEG-Fz",
+    "EEG-0",
+    "EEG-1",
+    "EEG-2",
+    "EEG-3",
+    "EEG-4",
+    "EEG-5",
+    "EEG-C3",
+    "EEG-6",
+    "EEG-Cz",
+    "EEG-7",
+    "EEG-C4",
+    "EEG-8",
+    "EEG-9",
+    "EEG-10",
+    "EEG-11",
+    "EEG-12",
+    "EEG-13",
+    "EEG-14",
+    "EEG-Pz",
+    "EEG-15",
+    "EEG-16"
+  ],
+  "accuracy": 0.45794753086419754,
+  "balanced_accuracy": 0.45794753086419754
+}

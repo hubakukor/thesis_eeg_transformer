@@ -1,0 +1,68 @@
+{
+  "model": {
+    "name": "ctnet",
+    "n_times": 1001,
+    "constructor": {
+      "n_chans": 22,
+      "n_outputs": 4,
+      "n_times": 1001
+    },
+    "implementation": "braindecode 1.2.0",
+    "license": "MIT",
+    "defaults": {
+      "sfreq": "None",
+      "chs_info": "None",
+      "input_window_seconds": "None",
+      "activation_patch": "<class 'torch.nn.modules.activation.ELU'>",
+      "activation_transformer": "<class 'torch.nn.modules.activation.GELU'>",
+      "drop_prob_cnn": "0.3",
+      "drop_prob_posi": "0.1",
+      "drop_prob_final": "0.5",
+      "heads": "4",
+      "emb_size": "40",
+      "depth": "6",
+      "n_filters_time": "None",
+      "kernel_size": "64",
+      "depth_multiplier": "2",
+      "pool_size_1": "8",
+      "pool_size_2": "8"
+    },
+    "source_sha256": "f7b3134b9c948a2a1975fdff3bd7f297739024de7ab4067aa721089775096678",
+    "adaptations": [
+      "dataset-specific input/output dimensions; no architecture changes"
+    ],
+    "temporal_policy": "native sample-count kernels/pooling at each dataset rate; no scaling/resampling"
+  },
+  "class_names": [
+    "left hand",
+    "right hand",
+    "feet",
+    "tongue"
+  ],
+  "channel_names": [
+    "EEG-Fz",
+    "EEG-0",
+    "EEG-1",
+    "EEG-2",
+    "EEG-3",
+    "EEG-4",
+    "EEG-5",
+    "EEG-C3",
+    "EEG-6",
+    "EEG-Cz",
+    "EEG-7",
+    "EEG-C4",
+    "EEG-8",
+    "EEG-9",
+    "EEG-10",
+    "EEG-11",
+    "EEG-12",
+    "EEG-13",
+    "EEG-14",
+    "EEG-Pz",
+    "EEG-15",
+    "EEG-16"
+  ],
+  "accuracy": 0.5405092592592593,
+  "balanced_accuracy": 0.5405092592592593
+}

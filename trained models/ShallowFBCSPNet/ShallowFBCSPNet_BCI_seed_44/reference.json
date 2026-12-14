@@ -1,0 +1,72 @@
+{
+  "model": {
+    "name": "shallowfbcspnet",
+    "n_times": 1001,
+    "implementation": "braindecode 0.8.1",
+    "constructor": {
+      "n_chans": 22,
+      "n_outputs": 4,
+      "n_times": 1001,
+      "add_log_softmax": false,
+      "final_conv_length": "auto"
+    },
+    "native_defaults": {
+      "n_filters_time": "40",
+      "filter_time_length": "25",
+      "n_filters_spat": "40",
+      "pool_time_length": "75",
+      "pool_time_stride": "15",
+      "conv_nonlin": "<function square at 0x000001AC0C623420>",
+      "pool_mode": "'mean'",
+      "pool_nonlin": "<function safe_log at 0x000001AC0C6234C0>",
+      "split_first_layer": "True",
+      "batch_norm": "True",
+      "batch_norm_alpha": "0.1",
+      "drop_prob": "0.5",
+      "chs_info": "None",
+      "input_window_seconds": "None",
+      "sfreq": "None",
+      "in_chans": "None",
+      "n_classes": "None",
+      "input_window_samples": "None"
+    },
+    "source_sha256": "cce763a4db2f5d280cc83ea06eceda9893ba63549849363ff34206a4383ee228",
+    "adaptations": [
+      "automatic classifier dimensions",
+      "raw logits for cross-entropy"
+    ],
+    "temporal_policy": "native sample-count kernels and pooling; no scaling at 500 Hz"
+  },
+  "class_names": [
+    "left hand",
+    "right hand",
+    "feet",
+    "tongue"
+  ],
+  "channel_names": [
+    "EEG-Fz",
+    "EEG-0",
+    "EEG-1",
+    "EEG-2",
+    "EEG-3",
+    "EEG-4",
+    "EEG-5",
+    "EEG-C3",
+    "EEG-6",
+    "EEG-Cz",
+    "EEG-7",
+    "EEG-C4",
+    "EEG-8",
+    "EEG-9",
+    "EEG-10",
+    "EEG-11",
+    "EEG-12",
+    "EEG-13",
+    "EEG-14",
+    "EEG-Pz",
+    "EEG-15",
+    "EEG-16"
+  ],
+  "accuracy": 0.4984567901234568,
+  "balanced_accuracy": 0.4984567901234568
+}
