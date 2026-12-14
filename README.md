@@ -4,7 +4,7 @@ A custom model for EEG signal classification.
 
 ## Setup
 
-The locked environment targets Windows x64, Python 3.12.3, and PyTorch 2.6.0 with
+The environment was tested using Windows x64, Python 3.12.3, and PyTorch 2.6.0 with
 CUDA 12.4. Run these installation commands from the repository root:
 
 ```powershell
