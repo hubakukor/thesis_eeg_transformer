@@ -184,7 +184,7 @@ with st.sidebar:
                     transfer_ready = False
     model_type = st.selectbox("Model", ["transformer", "whole_trial_spatial_vit"],
                               format_func=lambda value: {"transformer": "Time-series classification model",
-                                                         "whole_trial_spatial_vit": "Whole Trial ViT"}[value])
+                                                         "whole_trial_spatial_vit": "Whole Trial Vision Transformer"}[value])
     with st.form("experiment_form"):
         split_protocol = st.selectbox("Split protocol", ["default", "subject"]
                                       if dataset == "bci" or model_type == "whole_trial_spatial_vit" else ["default"])
